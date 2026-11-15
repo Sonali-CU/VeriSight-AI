@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Volume2, Play, Pause, Waves, Radio, Activity, Cpu } from 'lucide-react';
+import { Volume2, Play, Pause, Waves, Radio, Activity, Cpu, Info } from 'lucide-react';
 import SpectrogramVisualizer3D from './3d/SpectrogramVisualizer3D';
 import { AudioPredictionResult } from '../types';
 
@@ -206,6 +206,71 @@ export default function AudioForensicView({ result, audioUrl }: AudioForensicVie
           />
         )}
       </div>
+
+      {/* Scientific Spectrogram Interpretation Guide */}
+      <div className="spectrogram-guide-banner">
+        <div className="flex items-center gap-2 mb-1">
+          <Info size={16} className="text-cyan" />
+          <strong className="text-xs text-white cyber-mono">SPECTROGRAM SCIENTIFIC INTERPRETATION GUIDE</strong>
+        </div>
+        <p className="text-xs text-muted">
+          <strong className="text-cyan">X-Axis (Time):</strong> Temporal flow of utterance ·{' '}
+          <strong className="text-magenta">Y-Axis (Frequency):</strong> Mel filterbanks from 0 Hz (bass) to 8.0 kHz (treble) ·{' '}
+          <strong className="text-lime">Color (Energy Amplitude):</strong> Dark Indigo (-80 dB noise floor) to Neon Green (peak resonance).
+        </p>
+        <p className="text-xs text-muted mt-1">
+          <strong className="text-white">Forensic Signature:</strong> Authentic human speech exhibits continuous organic formant harmonics up to 8 kHz. Neural speech vocoders (HiFi-GAN, WaveGlow, ElevenLabs) produce unnatural high-frequency energy cutoffs above 4 kHz, phase voids, and rigid synthetic stillness.
+        </p>
+      </div>
+
+      {/* Dual-Domain Acoustic Ensemble Breakdown (CNN + Wav2Vec 2.0) */}
+      {result.modality_breakdown && (
+        <div className="hybrid-acoustic-breakdown-card">
+          <div className="flex items-center justify-between mb-2">
+            <span className="cyber-mono text-xs font-bold text-white flex items-center gap-1">
+              <Cpu size={14} className="text-cyan" /> DUAL-DOMAIN HYBRID ACOUSTIC ENSEMBLE
+            </span>
+            <span className="cyber-badge-glow">EQUAL 50/50 BLEND</span>
+          </div>
+
+          <div className="hybrid-models-grid">
+            <div className="hybrid-model-box">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-xs font-semibold text-white">1. Log-Mel 2D-CNN (Frequency)</span>
+                <span className="cyber-mono text-xs text-cyan">Weight: 50%</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-base font-bold text-white">
+                  {((result.modality_breakdown.logmel_cnn?.spoof_probability ?? 0) * 100).toFixed(1)}%
+                </span>
+                <span className="text-xs text-muted">Spoof Probability (Threshold: {result.modality_breakdown.logmel_cnn?.model_threshold ?? 0.963})</span>
+              </div>
+              <span className="text-xs text-muted mt-1 block">Catches spectral boundary clipping & high-frequency voids.</span>
+            </div>
+
+            <div className="hybrid-model-box">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-xs font-semibold text-white">2. Wav2Vec 2.0 Base (Self-Supervised)</span>
+                <span className="cyber-mono text-xs text-magenta">Weight: 50%</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-base font-bold text-white">
+                  {((result.modality_breakdown.wav2vec2?.spoof_probability ?? 0) * 100).toFixed(1)}%
+                </span>
+                <span className="text-xs text-muted">
+                  Spoof Probability ({result.modality_breakdown.wav2vec2?.latent_frame_count ?? 0} latent frames)
+                </span>
+              </div>
+              {result.modality_breakdown.wav2vec2?.vocoder_telemetry && (
+                <div className="flex gap-3 text-xs text-muted mt-1">
+                  <span>Smoothness: <strong className="text-white">{result.modality_breakdown.wav2vec2.vocoder_telemetry.frame_cosine_smoothness.toFixed(3)}</strong></span>
+                  <span>Synthetic Indicator: <strong className="text-cyan">{result.modality_breakdown.wav2vec2.vocoder_telemetry.synthetic_vocoder_indicator.toFixed(3)}</strong></span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Acoustic Telemetry Metrics Grid */}
       <div className="acoustic-telemetry-grid">

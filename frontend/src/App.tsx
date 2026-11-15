@@ -15,11 +15,14 @@ import {
   Layers,
   Sparkles,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  HelpCircle,
+  Bookmark,
+  Terminal,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
-import HoloGlobe from './components/3d/HoloGlobe';
-import CyberScanner3D from './components/3d/CyberScanner3D';
 import VerdictBanner from './components/VerdictBanner';
 import AudioForensicView from './components/AudioForensicView';
 import ImageForensicView from './components/ImageForensicView';
@@ -27,6 +30,7 @@ import VideoForensicView from './components/VideoForensicView';
 import MultimodalFusionView from './components/MultimodalFusionView';
 import EvidencePanel from './components/EvidencePanel';
 import ModelTelemetryModal from './components/ModelTelemetryModal';
+import ForensicGuideModal from './components/ForensicGuideModal';
 import AnalysisHistoryDrawer from './components/AnalysisHistoryDrawer';
 import {
   Health,
@@ -46,7 +50,8 @@ export default function App() {
 
   const [activeModality, setActiveModality] = useState<'image' | 'video' | 'audio' | 'fusion'>('audio');
   const [videoMode, setVideoMode] = useState<'frame' | 'temporal'>('temporal');
-  const [heroView, setHeroView] = useState<'globe' | 'scanner'>('globe');
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isTerminalExpanded, setIsTerminalExpanded] = useState(false);
 
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -64,6 +69,29 @@ export default function App() {
   const [historyItems, setHistoryItems] = useState<AnalysisHistoryItem[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // 1-Click Benchmark Sample Ingestion for Examiners
+  async function loadSample(filename: string, mod: 'image' | 'video' | 'audio' | 'fusion') {
+    try {
+      setStatusMessage(`Fetching benchmark sample ${filename}...`);
+      const res = await fetch(`${API_BASE}/api/v1/samples/${filename}`);
+      if (!res.ok) throw new Error(`Could not load sample (${res.statusText})`);
+      const blob = await res.blob();
+      const sampleFile = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+      setActiveModality(mod);
+      setFile(sampleFile);
+      setInspectResult(null);
+      setPredictionData(null);
+      setStatusMessage(`Benchmark sample loaded: ${filename}`);
+      setDiagnosticsLog((prev) => [
+        ...prev,
+        `[BENCHMARK KIT] Loaded ${filename} (${formatBytes(sampleFile.size)}) for ${mod.toUpperCase()} analysis.`
+      ]);
+    } catch (err: any) {
+      setStatusMessage(`Error loading sample: ${err.message}`);
+      setDiagnosticsLog((prev) => [...prev, `[ERROR] Failed to load ${filename}: ${err.message}`]);
+    }
+  }
 
   // Fetch health and models from backend
   async function refreshSystem() {
@@ -167,7 +195,6 @@ export default function App() {
     if (!file) return;
     setIsPredicting(true);
     setPredictionData(null);
-    setHeroView('scanner'); // Auto-switch to 3D scanner during analysis
 
     setDiagnosticsLog([
       `[${new Date().toLocaleTimeString()}] INITIALIZING ${activeModality.toUpperCase()} NEURAL INGESTION...`,
@@ -280,6 +307,11 @@ export default function App() {
             <span className="text-muted text-xs cyber-mono">· CPU ENGINE</span>
           </div>
 
+          <button className="cyber-btn-outline guide-btn highlight" onClick={() => setIsGuideOpen(true)}>
+            <HelpCircle size={15} />
+            <span>FORENSIC & UI GUIDE</span>
+          </button>
+
           <button className="cyber-btn-outline" onClick={() => setIsTelemetryOpen(true)}>
             <BarChart2 size={15} />
             <span>MODEL TELEMETRY</span>
@@ -297,57 +329,9 @@ export default function App() {
       </header>
 
       {/* Main Command Center Deck */}
-      <main className="command-center-grid">
-        {/* Left Column: Interactive 3D Holographic Visualizer */}
-        <section className="central-3d-visualizer-card">
-          <div className="card-top-controls">
-            <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-cyan" />
-              <span className="cyber-mono text-xs font-bold tracking-wider">3D HOLOGRAPHIC SURVEILLANCE</span>
-            </div>
-            <div className="view-toggle-pills">
-              <button
-                className={`pill-btn ${heroView === 'globe' ? 'active' : ''}`}
-                onClick={() => setHeroView('globe')}
-              >
-                <Globe size={13} className="inline mr-1" /> Threat Globe
-              </button>
-              <button
-                className={`pill-btn ${heroView === 'scanner' ? 'active' : ''}`}
-                onClick={() => setHeroView('scanner')}
-              >
-                <Scan size={13} className="inline mr-1" /> Forensic Scanner
-              </button>
-            </div>
-          </div>
-
-          <div className="interactive-3d-canvas-wrap">
-            {heroView === 'globe' ? (
-              <HoloGlobe activeThreatCount={8} />
-            ) : (
-              <CyberScanner3D isScanning={isPredicting || isInspecting} modality={activeModality} />
-            )}
-          </div>
-
-          {/* Real-time Diagnostics Terminal */}
-          <div className="diagnostics-terminal-panel">
-            <div className="terminal-header">
-              <span className="terminal-dot red" />
-              <span className="terminal-dot yellow" />
-              <span className="terminal-dot green" />
-              <span className="cyber-mono text-xs text-muted ml-2">CYBER DIAGNOSTICS STREAM</span>
-            </div>
-            <div className="terminal-output-body">
-              <div className="terminal-line text-cyan font-mono text-xs">&gt; {statusMessage}</div>
-              {diagnosticsLog.map((log, i) => (
-                <div key={i} className="terminal-line text-muted font-mono text-xs">&gt; {log}</div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Right Column: Ingest & Forensic Analysis Workspace */}
-        <section className="forensic-workspace-card">
+      <main className="command-center-grid full-width-layout">
+        {/* Unified Forensic Investigation Deck */}
+        <section className="forensic-workspace-card full-deck">
           {/* Modality Selector Tabs */}
           <div className="modality-nav-tabs">
             <button
@@ -429,6 +413,81 @@ export default function App() {
               </button>
             </div>
           )}
+
+          {/* Curated Benchmark Demonstration Samples (1-Click Load for Examiners) */}
+          <div className="sample-benchmark-strip">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <Bookmark size={15} className="text-cyan" />
+                <span className="cyber-mono text-xs font-bold text-white tracking-wider">
+                  CURATED BENCHMARK MEDIA SAMPLES (1-CLICK EVALUATION)
+                </span>
+              </div>
+              <span className="cyber-badge-glow">2 SAMPLES PER CATEGORY</span>
+            </div>
+
+            <div className="sample-buttons-grid">
+              <button
+                type="button"
+                className="sample-btn"
+                onClick={() => loadSample('01_Authentic_Human_Face.jpeg', 'image')}
+                title="Loads 692x916 authentic photograph (Option 1 - Authentic Image)"
+              >
+                <span className="sample-tag authentic">IMAGE: REAL</span>
+                <span>Authentic Face</span>
+              </button>
+
+              <button
+                type="button"
+                className="sample-btn"
+                onClick={() => loadSample('07_Synthetic_GenAI_Face_Sample.png', 'image')}
+                title="Loads 256x256 diffusion generated face (Option 2 - Synthetic Face)"
+              >
+                <span className="sample-tag spoof">IMAGE: FAKE</span>
+                <span>GenAI Face (Diffusion)</span>
+              </button>
+
+              <button
+                type="button"
+                className="sample-btn"
+                onClick={() => loadSample('02_Authentic_Human_Voice.flac', 'audio')}
+                title="Loads authentic ASVspoof human voice (Option 1 - Authentic Audio)"
+              >
+                <span className="sample-tag authentic">AUDIO: REAL</span>
+                <span>Authentic Voice</span>
+              </button>
+
+              <button
+                type="button"
+                className="sample-btn"
+                onClick={() => loadSample('03_AI_Synthesized_Spoof_Voice.flac', 'audio')}
+                title="Loads ASVspoof neural vocoder clone (Option 2 - Spoofed Audio)"
+              >
+                <span className="sample-tag spoof">AUDIO: SPOOF</span>
+                <span>AI Voice Clone</span>
+              </button>
+
+              <button
+                type="button"
+                className="sample-btn"
+                onClick={() => loadSample('05_Video_Deepfake_Investigation.mp4', 'video')}
+                title="Loads 16-frame authentic video sequence (Option 1 - Authentic Video)"
+              >
+                <span className="sample-tag authentic">VIDEO: REAL</span>
+                <span>Temporal Sequence</span>
+              </button>
+
+              <button
+                type="button"
+                className="sample-btn"
+                onClick={() => loadSample('06_Multimodal_Video_Sample.mp4', 'video')}
+                title="Loads dual-stream multimodal video (Option 2 - Manipulated Video)"
+              >
+                <span className="sample-tag spoof">VIDEO: FAKE</span>
+                <span>Multimodal Video</span>
+              </button>
+            </div>
+          </div>
 
           {/* Drag & Drop Upload Zone */}
           <div
@@ -558,6 +617,35 @@ export default function App() {
               />
             </div>
           )}
+
+          {/* Real-time Diagnostics Terminal Stream (Collapsible) */}
+          <div className="compact-diagnostics-panel">
+            <div
+              className="compact-diagnostics-header"
+              onClick={() => setIsTerminalExpanded(!isTerminalExpanded)}
+            >
+              <div className="flex items-center gap-2">
+                <Terminal size={14} className="text-cyan" />
+                <span className="cyber-mono text-xs font-bold text-white">SYSTEM AUDIT LOG:</span>
+                <span className="cyber-mono text-xs text-cyan truncate">&gt; {statusMessage}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted cyber-mono">
+                  {diagnosticsLog.length} events
+                </span>
+                {isTerminalExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </div>
+            </div>
+            {isTerminalExpanded && (
+              <div className="compact-diagnostics-body">
+                {diagnosticsLog.map((log, i) => (
+                  <div key={i} className="terminal-line text-muted font-mono text-xs">
+                    &gt; {log}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </main>
 
@@ -576,6 +664,11 @@ export default function App() {
       </footer>
 
       {/* Modals & Drawers */}
+      <ForensicGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
+
       <ModelTelemetryModal
         isOpen={isTelemetryOpen}
         onClose={() => setIsTelemetryOpen(false)}

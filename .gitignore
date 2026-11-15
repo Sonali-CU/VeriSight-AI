@@ -25,9 +25,15 @@ forensics_output/
 *.mp4
 *.flac
 *.wav
+*.tsbuildinfo
+processed/**
+!processed/**/.gitkeep
+demo_samples/**
+!demo_samples/**/.gitkeep
 
 # Environment variables & local secrets
 .env
 .env.local
 .DS_Store
 Thumbs.db
+

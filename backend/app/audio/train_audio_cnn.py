@@ -100,8 +100,11 @@ def build_or_load_cache(df: pd.DataFrame, prefix: str, cache_dir: Path) -> tuple
     return np.load(x_path, mmap_mode="r"), y
 
 
-def run_epoch(model: nn.Module, loader: DataLoader, criterion: nn.Module, optimizer=None):
-    """Runs a single train or validation pass."""
+def run_epoch(model: nn.Module, loader: DataLoader, criterion: nn.Module, optimizer=None, device=None):
+    """Runs a single train or validation pass on CPU or CUDA GPU."""
+    if device is None:
+        device = next(model.parameters()).device
+
     is_training = optimizer is not None
     model.train(is_training)
     total_loss = 0.0
@@ -109,6 +112,9 @@ def run_epoch(model: nn.Module, loader: DataLoader, criterion: nn.Module, optimi
     all_prob = []
 
     for xb, yb in loader:
+        xb = xb.to(device)
+        yb = yb.to(device)
+
         if is_training:
             optimizer.zero_grad(set_to_none=True)
 
@@ -139,10 +145,12 @@ def train_and_evaluate(
     lr: float = 1e-3,
     patience: int = 3
 ):
-    device = torch.device("cpu")
-    torch.set_num_threads(2)
-
-    logger.info(f"Using CPU device with {torch.get_num_threads()} threads")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cpu":
+        torch.set_num_threads(2)
+        logger.info(f"Using CPU device with {torch.get_num_threads()} threads")
+    else:
+        logger.info(f"Using GPU device: {torch.cuda.get_device_name(0)}")
     logger.info(f"Dataset root: {data_root}")
 
     train_proto = data_root / "ASVspoof2019_LA_cm_protocols" / "ASVspoof2019.LA.cm.train.trn.txt"

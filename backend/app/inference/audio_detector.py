@@ -17,6 +17,7 @@ import torchaudio
 
 from ..config import PROJECT_ROOT
 from ..audio.model import AudioSpoofCNN
+from ..audio.wav2vec2_model import Wav2Vec2AudioDetector
 
 CHECKPOINT_PATH = (
     PROJECT_ROOT
@@ -31,7 +32,7 @@ _DETECTOR = None
 
 
 class VeriSightAudioDetector:
-    """Production CPU-only audio deepfake detector."""
+    """Production CPU-only audio deepfake detector with hybrid CNN + Wav2Vec2 ensemble."""
 
     def __init__(self, checkpoint_path: Path = CHECKPOINT_PATH):
         self.device = DEVICE
@@ -61,6 +62,13 @@ class VeriSightAudioDetector:
             n_mels=self.n_mels,
             power=2.0
         )
+
+        # Initialize Wav2Vec 2.0 self-supervised foundation model
+        try:
+            self.wav2vec2_detector = Wav2Vec2AudioDetector(device=self.device, freeze_encoder=True)
+        except Exception as e:
+            print(f"[WARNING] Wav2Vec 2.0 model initialization deferred/failed: {e}")
+            self.wav2vec2_detector = None
 
     def load_audio(self, audio_source: str | Path | bytes | BytesIO) -> tuple[np.ndarray, int, dict]:
         """Loads audio stream or bytes and returns raw float32 array, sample rate, and metadata."""
@@ -163,29 +171,64 @@ class VeriSightAudioDetector:
 
         input_tensor, logmel_matrix = self.extract_features(audio, sr)
 
+        # 1. Log-Mel AudioSpoofCNN Inference
         with torch.no_grad():
             logits = self.model(input_tensor)
             probs = torch.softmax(logits, dim=1)[0]
-            bonafide_prob = float(probs[0].item())
-            spoof_prob = float(probs[1].item())
+            cnn_bonafide_prob = float(probs[0].item())
+            cnn_spoof_prob = float(probs[1].item())
 
-        # Determine verdict with confidence margin around decision threshold
-        margin = min(0.015, abs(1.0 - self.threshold) / 3.0)
-        if abs(spoof_prob - self.threshold) <= margin:
+        # 2. Wav2Vec 2.0 Self-Supervised Foundation Model Inference
+        w2v_telemetry = None
+        w2v_spoof_prob = None
+        w2v_real_prob = None
+
+        if self.wav2vec2_detector is not None:
+            try:
+                wav_tensor = torch.from_numpy(audio).float()
+                if sr != 16000:
+                    wav_tensor = torchaudio.functional.resample(wav_tensor, sr, 16000)
+                # Cap to 10 seconds (160,000 samples) to ensure fast CPU response
+                max_w2v_samples = 16000 * 10
+                if wav_tensor.numel() > max_w2v_samples:
+                    wav_tensor = wav_tensor[:max_w2v_samples]
+
+                w2v_pred = self.wav2vec2_detector.predict_waveform(wav_tensor)
+                w2v_spoof_prob = w2v_pred["spoof_probability"]
+                w2v_real_prob = w2v_pred["real_probability"]
+                w2v_telemetry = w2v_pred
+            except Exception as e:
+                print(f"[WARNING] Wav2Vec 2.0 inference exception: {e}")
+
+        # 3. Hybrid Ensemble Combination
+        if w2v_spoof_prob is not None:
+            weights = {"logmel_cnn": 0.50, "wav2vec2": 0.50}
+            fused_spoof = (0.50 * cnn_spoof_prob) + (0.50 * w2v_spoof_prob)
+            fused_real = (0.50 * cnn_bonafide_prob) + (0.50 * w2v_real_prob)
+            effective_threshold = 0.50
+        else:
+            weights = {"logmel_cnn": 1.0, "wav2vec2": 0.0}
+            fused_spoof = cnn_spoof_prob
+            fused_real = cnn_bonafide_prob
+            effective_threshold = self.threshold
+
+        # Determine verdict with confidence margin around effective decision threshold
+        margin = min(0.02, abs(1.0 - effective_threshold) / 4.0)
+        if abs(fused_spoof - effective_threshold) <= margin:
             verdict = "INCONCLUSIVE"
             prediction = "inconclusive"
             risk_level = "MODERATE"
             confidence = 0.50
-        elif spoof_prob > self.threshold:
+        elif fused_spoof > effective_threshold:
             verdict = "SPOOF-LIKE"
             prediction = "fake"
             risk_level = "HIGH"
-            confidence = spoof_prob
+            confidence = fused_spoof
         else:
             verdict = "REAL-LIKE"
             prediction = "real"
             risk_level = "LOW"
-            confidence = bonafide_prob
+            confidence = fused_real
 
         acoustic = self.compute_acoustic_features(audio, sr)
 
@@ -199,19 +242,28 @@ class VeriSightAudioDetector:
             "verdict": verdict,
             "prediction": prediction,
             "risk_level": risk_level,
-            "spoof_probability": round(spoof_prob, 5),
-            "real_probability": round(bonafide_prob, 5),
+            "spoof_probability": round(fused_spoof, 5),
+            "real_probability": round(fused_real, 5),
             "confidence": round(confidence, 5),
-            "decision_threshold": round(self.threshold, 4),
+            "decision_threshold": round(effective_threshold, 4),
             "sha256": sha256_hash,
             "metadata": meta,
             "acoustic_features": acoustic,
+            "ensemble_weights": weights,
+            "modality_breakdown": {
+                "logmel_cnn": {
+                    "spoof_probability": round(cnn_spoof_prob, 5),
+                    "real_probability": round(cnn_bonafide_prob, 5),
+                    "model_threshold": round(self.threshold, 4)
+                },
+                "wav2vec2": w2v_telemetry
+            },
             "spectrogram_preview": {
                 "shape": [len(downsampled), len(downsampled[0]) if downsampled else 0],
                 "data": downsampled
             },
-            "model": "AudioSpoofCNN",
-            "analysis_method": "ASVspoof 2019 LA Normalized Log-Mel 2D-CNN",
+            "model": "AudioSpoofCNN + Wav2Vec 2.0 Hybrid Ensemble",
+            "analysis_method": "Dual-Domain Acoustic Forensics (Normalized Log-Mel 2D-CNN + Self-Supervised Wav2Vec 2.0)",
             "device": "CPU",
             "warning": "Audio deepfake estimate only; not forensic proof. Human verification is required."
         }

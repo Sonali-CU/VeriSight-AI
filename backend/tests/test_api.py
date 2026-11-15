@@ -93,7 +93,7 @@ def test_audio_prediction_modality_route():
     )
     assert response.status_code == 200
     data = response.json()
-    assert data["result"]["model"] == "AudioSpoofCNN"
+    assert "AudioSpoofCNN" in data["result"]["model"]
 
 
 def test_unsupported_modality():

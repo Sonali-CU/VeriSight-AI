@@ -8,6 +8,7 @@ import aiofiles
 import soundfile as sf
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import UPLOAD_DIR, MAX_UPLOAD_MB, ALLOWED_EXTENSIONS, PROJECT_ROOT
@@ -386,3 +387,37 @@ async def predict_temporal(file: UploadFile = File(...)):
     finally:
         target.unlink(missing_ok=True)
         await file.close()
+
+
+@app.get("/api/v1/samples")
+async def list_demo_samples():
+    """Returns list of curated test media for examiners and demonstration."""
+    samples_dir = PROJECT_ROOT / "demo_samples"
+    if not samples_dir.exists():
+        samples_dir = Path(r"C:\Users\DELL\Desktop\VeriSight_Demo_Samples")
+
+    samples = []
+    if samples_dir.exists():
+        for f in sorted(samples_dir.glob("*")):
+            if f.is_file() and not f.name.startswith("."):
+                ext = f.suffix.lower()
+                modality = "audio" if ext in {".wav", ".flac", ".mp3", ".m4a"} else ("video" if ext in {".mp4", ".mov", ".avi"} else "image")
+                samples.append({
+                    "filename": f.name,
+                    "modality": modality,
+                    "size_bytes": f.stat().st_size
+                })
+    return {"samples": samples}
+
+
+@app.get("/api/v1/samples/{filename}")
+async def get_demo_sample(filename: str):
+    """Serves a curated test media sample file."""
+    samples_dir = PROJECT_ROOT / "demo_samples"
+    target = samples_dir / filename
+    if not target.is_file():
+        target = Path(r"C:\Users\DELL\Desktop\VeriSight_Demo_Samples") / filename
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail=f"Sample file {filename} not found.")
+    return FileResponse(target, filename=filename)
+

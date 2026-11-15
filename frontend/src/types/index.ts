@@ -64,6 +64,28 @@ export type AudioPredictionResult = {
   analysis_method: string;
   device: string;
   warning: string;
+  ensemble_weights?: Record<string, number>;
+  modality_breakdown?: {
+    logmel_cnn?: {
+      spoof_probability: number;
+      real_probability: number;
+      model_threshold: number;
+    };
+    wav2vec2?: {
+      spoof_probability: number;
+      real_probability: number;
+      verdict: string;
+      raw_classifier_spoof: number;
+      vocoder_telemetry?: {
+        mean_transition_step: number;
+        transition_variance: number;
+        frame_cosine_smoothness: number;
+        synthetic_vocoder_indicator: number;
+      };
+      latent_frame_count?: number;
+      embedding_dimension?: number;
+    } | null;
+  };
 };
 
 export type VideoPredictionResult = {
