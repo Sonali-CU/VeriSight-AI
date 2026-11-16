@@ -1,98 +1,120 @@
 import React, { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Float } from '@react-three/drei';
+import { OrbitControls, Float, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { isWebGLAvailable } from '../../utils/webgl';
 
-function SubtleForensicOrb({ isProcessing }: { isProcessing: boolean }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const wireRef = useRef<THREE.Mesh>(null);
-  const pointsRef = useRef<THREE.Points>(null);
+function ArchitecturalForensicRing({ isProcessing = false }: { isProcessing?: boolean }) {
+  const ringRef = useRef<THREE.Mesh>(null);
+  const nodeRef = useRef<THREE.Group>(null);
+  const node2Ref = useRef<THREE.Group>(null);
 
-  // Subtle floating particles
-  const particles = useMemo(() => {
-    const coords = [];
-    const count = 350;
-    for (let i = 0; i < count; i++) {
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2.0 * Math.PI;
-      const phi = Math.acos(2.0 * v - 1.0);
-      const r = 1.35 + (Math.random() - 0.5) * 0.15;
-      coords.push(
-        r * Math.sin(phi) * Math.cos(theta),
-        r * Math.sin(phi) * Math.sin(theta),
-        r * Math.cos(phi)
-      );
-    }
-    return new Float32Array(coords);
-  }, []);
+  useFrame((state, delta) => {
+    const speed = isProcessing ? 1.0 : 0.35;
+    const t = state.clock.getElapsedTime() * speed;
 
-  useFrame((_, delta) => {
-    const speed = isProcessing ? 0.8 : 0.25;
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * speed * 0.4;
-      meshRef.current.rotation.x += delta * speed * 0.2;
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 0.15;
     }
-    if (wireRef.current) {
-      wireRef.current.rotation.y -= delta * speed * 0.3;
-      wireRef.current.rotation.z += delta * speed * 0.15;
+
+    if (nodeRef.current) {
+      // Orbit around the ring
+      const angle = t * 0.4;
+      const radius = 1.45;
+      nodeRef.current.position.x = Math.cos(angle) * radius;
+      nodeRef.current.position.y = Math.sin(angle) * radius;
+      nodeRef.current.position.z = Math.sin(angle * 2) * 0.15;
     }
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y += delta * speed * 0.15;
+
+    if (node2Ref.current) {
+      const angle = t * 0.4 + Math.PI;
+      const radius = 1.45;
+      node2Ref.current.position.x = Math.cos(angle) * radius;
+      node2Ref.current.position.y = Math.sin(angle) * radius;
+      node2Ref.current.position.z = Math.cos(angle * 2) * 0.15;
     }
   });
 
   return (
-    <group>
-      {/* Inner Glowing Core */}
-      <mesh ref={meshRef}>
-        <icosahedronGeometry args={[0.95, 2]} />
+    <group rotation={[0.4, -0.3, 0]}>
+      {/* Smooth Architectural Ring / Arc (Matches User's Image 1) */}
+      <mesh ref={ringRef}>
+        <torusGeometry args={[1.45, 0.22, 32, 100]} />
         <meshStandardMaterial
-          color={isProcessing ? '#38bdf8' : '#0284c7'}
-          emissive={isProcessing ? '#0284c7' : '#0369a1'}
-          emissiveIntensity={isProcessing ? 0.7 : 0.3}
-          roughness={0.4}
-          metalness={0.8}
-          wireframe={false}
+          color="#cfd4e2"
+          roughness={0.35}
+          metalness={0.15}
         />
       </mesh>
 
-      {/* Clean Outer Wireframe Ring/Cage */}
-      <mesh ref={wireRef}>
-        <icosahedronGeometry args={[1.22, 1]} />
-        <meshBasicMaterial
-          color={isProcessing ? '#38bdf8' : '#38bdf8'}
-          wireframe
-          transparent
-          opacity={isProcessing ? 0.6 : 0.35}
-        />
+      {/* Subtle Inner Accent Wire Ring */}
+      <mesh>
+        <torusGeometry args={[1.22, 0.015, 16, 64]} />
+        <meshBasicMaterial color="#ff5733" transparent opacity={0.6} />
       </mesh>
 
-      {/* Floating Orbital Points */}
-      <points ref={pointsRef}>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[particles, 3]}
+      {/* Orbiting Forensic Node 1 (Matches dark IAM node in Image 1) */}
+      <group ref={nodeRef}>
+        <mesh>
+          <sphereGeometry args={[0.26, 32, 32]} />
+          <meshStandardMaterial
+            color="#1b1f3b"
+            roughness={0.2}
+            metalness={0.8}
           />
-        </bufferGeometry>
-        <pointsMaterial
-          size={0.025}
-          color={isProcessing ? '#67e8f9' : '#38bdf8'}
-          transparent
-          opacity={0.65}
-        />
-      </points>
+        </mesh>
+        {/* Glow halo */}
+        <mesh scale={1.25}>
+          <sphereGeometry args={[0.26, 16, 16]} />
+          <meshBasicMaterial
+            color={isProcessing ? "#ff5733" : "#6366f1"}
+            transparent
+            opacity={0.3}
+          />
+        </mesh>
+        <Text
+          position={[0, 0, 0.3]}
+          fontSize={0.11}
+          color="#ffffff"
+          anchorX="center"
+          anchorY="middle"
+          font="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff"
+        >
+          {isProcessing ? "AI" : "SCAN"}
+        </Text>
+      </group>
+
+      {/* Orbiting Forensic Node 2 */}
+      <group ref={node2Ref}>
+        <mesh>
+          <sphereGeometry args={[0.2, 32, 32]} />
+          <meshStandardMaterial
+            color="#2a3055"
+            roughness={0.3}
+            metalness={0.7}
+          />
+        </mesh>
+        <Text
+          position={[0, 0, 0.24]}
+          fontSize={0.09}
+          color="#ffffff"
+          anchorX="center"
+          anchorY="middle"
+          font="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff"
+        >
+          FFT
+        </Text>
+      </group>
     </group>
   );
 }
 
 interface Clean3DVisualizerProps {
   isProcessing?: boolean;
+  height?: string;
 }
 
-export default function Clean3DVisualizer({ isProcessing = false }: Clean3DVisualizerProps) {
+export default function Clean3DVisualizer({ isProcessing = false, height = '320px' }: Clean3DVisualizerProps) {
   const [webgl, setWebgl] = useState(true);
 
   useEffect(() => {
@@ -101,40 +123,47 @@ export default function Clean3DVisualizer({ isProcessing = false }: Clean3DVisua
 
   if (!webgl) {
     return (
-      <div className="flex items-center justify-center h-48 bg-slate-900/60 rounded-xl border border-slate-800 text-slate-400 text-xs font-mono">
-        Hardware 3D Acceleration Not Available
+      <div 
+        style={{ height }}
+        className="flex items-center justify-center bg-slate-900/40 rounded-xl border border-slate-800 text-slate-400 text-xs font-mono"
+      >
+        3D Engine Offline
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-56 rounded-xl overflow-hidden bg-gradient-to-b from-slate-900/90 to-slate-950 border border-slate-800 flex items-center justify-center shadow-inner">
+    <div 
+      style={{ height, position: 'relative', width: '100%', borderRadius: '18px', overflow: 'hidden' }}
+    >
       <Canvas
-        camera={{ position: [0, 0, 3.2], fov: 45 }}
+        camera={{ position: [0, 0, 3.8], fov: 45 }}
         gl={{ antialias: true, alpha: true }}
-        style={{ pointerEvents: 'auto' }}
       >
-        <ambientLight intensity={0.8} />
-        <pointLight position={[5, 5, 5]} intensity={1.2} />
-        <Float speed={1.5} rotationIntensity={0.4} floatIntensity={0.6}>
-          <SubtleForensicOrb isProcessing={isProcessing} />
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[5, 8, 5]} intensity={1.5} />
+        <pointLight position={[-4, -4, -2]} intensity={0.8} color="#ff5733" />
+        <Float speed={1.2} rotationIntensity={0.2} floatIntensity={0.3}>
+          <ArchitecturalForensicRing isProcessing={isProcessing} />
         </Float>
         <OrbitControls
           enableZoom={false}
           enablePan={false}
           autoRotate={false}
-          rotateSpeed={0.6}
+          rotateSpeed={0.5}
         />
       </Canvas>
 
-      {/* Overlay Status Badge */}
-      <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 border border-slate-800/80 text-[11px] font-mono text-slate-400 pointer-events-none">
-        <span className={`w-1.5 h-1.5 rounded-full ${isProcessing ? 'bg-cyan-400 animate-ping' : 'bg-emerald-400'}`} />
-        <span>{isProcessing ? 'NEURAL COMPUTE ACTIVE' : '3D FORENSIC TELEMETRY ORB'}</span>
-      </div>
-
-      <div className="absolute top-2.5 right-3 text-[10px] font-mono text-slate-500 pointer-events-none">
-        DRAG TO ROTATE
+      <div style={{
+        position: 'absolute',
+        bottom: '10px',
+        right: '14px',
+        fontSize: '10px',
+        fontFamily: 'var(--font-mono)',
+        color: '#8b95be',
+        pointerEvents: 'none'
+      }}>
+        DRAG TO ORBIT 3D
       </div>
     </div>
   );
