@@ -45,7 +45,20 @@ app.add_middleware(
 )
 
 
+@app.get("/")
+async def root():
+    return {
+        "status": "online",
+        "service": "VeriSight AI Neural Forensic Gateway",
+        "version": "2.2.0",
+        "frontend_deck": "https://localhost:5174",
+        "api_documentation": "http://127.0.0.1:8000/docs",
+        "health_check": "http://127.0.0.1:8000/health"
+    }
+
+
 @app.get("/health")
+
 async def health():
     registry = read_registry()
 

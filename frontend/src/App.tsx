@@ -20,10 +20,9 @@ import {
   Bookmark,
   Terminal,
   ChevronDown,
-  ChevronUp,
-  Lock,
-  Unlock
+  ChevronUp
 } from 'lucide-react';
+
 
 import VerdictBanner from './components/VerdictBanner';
 import AudioForensicView from './components/AudioForensicView';
@@ -73,9 +72,8 @@ export default function App() {
 
   const [isTelemetryOpen, setIsTelemetryOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isSslModalOpen, setIsSslModalOpen] = useState(false);
-  const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
   const [historyItems, setHistoryItems] = useState<AnalysisHistoryItem[]>([]);
+
 
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -317,18 +315,8 @@ export default function App() {
             <span className="text-muted text-xs cyber-mono">· CPU ENGINE</span>
           </div>
 
-          <div
-            className="system-status-indicator cursor-pointer"
-            onClick={() => setIsSslModalOpen(true)}
-            title="Click to view Local Network & HTTPS Security Details"
-          >
-            {isHttps ? <Lock size={13} className="text-lime" /> : <Unlock size={13} className="text-amber" />}
-            <span className="cyber-mono text-xs text-white">
-              {isHttps ? 'HTTPS SECURE' : 'HTTP LAN'}
-            </span>
-          </div>
-
           <button className="cyber-btn-outline guide-btn highlight" onClick={() => setIsGuideOpen(true)}>
+
             <HelpCircle size={15} />
             <span>FORENSIC & UI GUIDE</span>
           </button>
@@ -723,71 +711,8 @@ export default function App() {
         onClear={() => setHistoryItems([])}
       />
 
-      {/* Local SSL / HTTPS Information Modal */}
-      {isSslModalOpen && (
-        <div className="telemetry-modal-backdrop" onClick={() => setIsSslModalOpen(false)}>
-          <div className="telemetry-modal-card" style={{ maxWidth: '540px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="telemetry-modal-header">
-              <div className="flex items-center gap-2">
-                <Lock size={18} className="text-cyan" />
-                <h3 className="cyber-mono text-sm font-bold text-white">
-                  CONNECTION & NETWORK SECURITY GUIDE
-                </h3>
-              </div>
-              <button
-                className="modal-close-btn"
-                onClick={() => setIsSslModalOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
-              <div style={{ padding: '12px', borderRadius: '6px', background: 'rgba(0, 240, 255, 0.08)', border: '1px solid rgba(0, 240, 255, 0.25)' }}>
-                <strong style={{ color: 'var(--neon-cyan)', display: 'block', marginBottom: '4px' }}>
-                  🔒 Local HTTPS SSL Active
-                </strong>
-                <p style={{ color: '#cbd5e1', lineHeight: '1.5', margin: 0 }}>
-                  The Vite server is configured with <code>@vitejs/plugin-basic-ssl</code>. You can access this forensic deck securely at <code style={{ color: 'var(--neon-cyan)' }}>https://192.168.132.1:5173</code> or <code style={{ color: 'var(--neon-cyan)' }}>https://localhost:5173</code>.
-                </p>
-              </div>
-
-              <div>
-                <strong style={{ color: '#ffffff', display: 'block', marginBottom: '6px' }}>
-                  Why Chrome / Edge showed "Connection not secure":
-                </strong>
-                <p style={{ color: '#94a3b8', lineHeight: '1.5', marginBottom: '8px' }}>
-                  Self-signed certificates on local IP addresses trigger a standard browser safety prompt on first access.
-                </p>
-                <ol style={{ paddingLeft: '18px', color: '#cbd5e1', lineHeight: '1.6' }}>
-                  <li>Click <strong>Advanced</strong> on the browser screen.</li>
-                  <li>Click <strong>Proceed to 192.168.132.1 (unsafe)</strong>.</li>
-                  <li>The app will immediately load over encrypted HTTPS without any ERR_SSL_PROTOCOL_ERROR!</li>
-                </ol>
-              </div>
-
-              <div style={{ padding: '12px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <strong style={{ color: 'var(--neon-lime)', display: 'block', marginBottom: '4px' }}>
-                  ⚡ Reverse-Proxied API Gateway
-                </strong>
-                <p style={{ color: '#cbd5e1', lineHeight: '1.5', margin: 0 }}>
-                  All neural inference calls are reverse-proxied internally to the FastAPI backend (port 8000), eliminating all CORS and Mixed-Content warnings across your Wi-Fi network.
-                </p>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '8px' }}>
-                <button
-                  className="popover-dismiss-btn"
-                  onClick={() => setIsSslModalOpen(false)}
-                >
-                  Understood
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
+
 
