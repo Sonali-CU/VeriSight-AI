@@ -45,13 +45,13 @@ app.add_middleware(
 )
 
 
-@app.get("/")
-async def root():
+@app.get("/api/v1/status")
+async def api_status():
     return {
         "status": "online",
         "service": "VeriSight AI Neural Forensic Gateway",
         "version": "2.2.0",
-        "frontend_deck": "https://localhost:5174",
+        "frontend": "http://localhost:8000",
         "api_documentation": "http://127.0.0.1:8000/docs",
         "health_check": "http://127.0.0.1:8000/health"
     }
@@ -433,4 +433,28 @@ async def get_demo_sample(filename: str):
     if not target.is_file():
         raise HTTPException(status_code=404, detail=f"Sample file {filename} not found.")
     return FileResponse(target, filename=filename)
+
+
+# =========================================================================
+# STATIC FRONTEND SERVING (Vite production build on port 8000)
+# =========================================================================
+frontend_dist = PROJECT_ROOT / "frontend" / "dist"
+if frontend_dist.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    assets_dir = frontend_dist / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/")
+    async def serve_index():
+        return FileResponse(frontend_dist / "index.html")
+
+    @app.get("/{full_path:path}")
+    async def serve_spa_fallback(full_path: str):
+        target = frontend_dist / full_path
+        if target.is_file():
+            return FileResponse(target)
+        return FileResponse(frontend_dist / "index.html")
+
 

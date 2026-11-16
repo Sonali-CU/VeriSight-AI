@@ -13,14 +13,14 @@ __pycache__/
 
 # Node & Frontend dependencies
 node_modules/
-frontend/dist/
-dist/
 .npm/
 
-# Model cache & temporary training dumps (preventing 300MB cache commit)
-models/**/cache/
-*.npy
+# Cloudflare tunnel binary & runtime caches
+runtime/bin/
 runtime/uploads/
+models/audio/cache/
+models/**/cache/
+.idea/
 forensics_output/
 *.mp4
 *.flac
