@@ -1,27 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --app-bg: #121526;
-  --card-bg: #1c2038;
-  --card-inner-bg: #16192d;
-  --card-border: #282e4e;
-  --card-border-subtle: #212642;
-  
-  --coral-primary: #ff5733;
+  --app-bg: #0c0e1a;
+  --card-bg: #14172a;
+  --card-inner: #101221;
+  --card-border: #1e233d;
+  --card-border-subtle: #191c33;
+
+  --coral: #ff5733;
   --coral-hover: #ff6f4e;
-  --coral-subtle: rgba(255, 87, 51, 0.12);
-  
-  --navy-pill: #1e223d;
-  --navy-pill-hover: #272c4e;
-  
-  --text-primary: #f3f5fc;
-  --text-secondary: #9da5ca;
-  --text-muted: #6b749d;
-  
-  --badge-orange: #f97316;
-  --badge-emerald: #10b981;
-  --badge-rose: #ef4444;
-  
+  --coral-soft: rgba(255, 87, 51, 0.12);
+
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.12);
+
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+  --text-muted: #64748b;
+
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -34,44 +30,41 @@
 
 body {
   background-color: var(--app-bg);
-  color: var(--text-primary);
+  color: var(--text-main);
   font-family: var(--font-sans);
   min-height: 100vh;
   overflow-x: hidden;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
-/* =======================================================
-   CONTAINER & SHELL
-   ======================================================= */
 .app-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--app-bg);
   background-image: 
-    radial-gradient(circle at 10% 10%, rgba(255, 87, 51, 0.04) 0%, transparent 40%),
-    radial-gradient(circle at 90% 30%, rgba(99, 102, 241, 0.05) 0%, transparent 50%);
-  padding: 16px 20px 40px;
+    radial-gradient(circle at 15% 15%, rgba(255, 87, 51, 0.035) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(99, 102, 241, 0.04) 0%, transparent 50%);
+  padding: 12px 16px 36px;
 }
 
 .dashboard-container {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1240px;
   margin: 0 auto;
 }
 
 /* =======================================================
-   FLOATING WHITE PILL NAVBAR (Matches user reference)
+   FLOATING SLIM WHITE PILL NAVBAR (Neat & Smaller)
    ======================================================= */
 .floating-navbar-wrapper {
   position: sticky;
-  top: 14px;
+  top: 10px;
   z-index: 100;
   width: 100%;
-  max-width: 1320px;
-  margin: 0 auto 24px;
+  max-width: 1240px;
+  margin: 0 auto 18px;
 }
 
 .floating-navbar {
@@ -80,50 +73,48 @@ body {
   justify-content: space-between;
   background: #ffffff;
   border-radius: 9999px;
-  padding: 7px 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.1);
-  gap: 12px;
-  flex-wrap: wrap;
+  padding: 5px 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.08);
+  gap: 10px;
 }
 
 .navbar-left-group {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
 }
 
 .brand-pill {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: #14172a;
+  gap: 5px;
+  background: #0f172a;
   color: #ffffff;
-  padding: 6px 14px;
+  padding: 4px 10px;
   border-radius: 9999px;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 11px;
   letter-spacing: 0.04em;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
 }
 
 .nav-link-btn {
   background: transparent;
   border: none;
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #64748b;
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: 9999px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
   white-space: nowrap;
 }
 
@@ -141,302 +132,187 @@ body {
 .navbar-right-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-/* Segmented Control Pill (Demo | Live) */
+/* Compact Segmented Pills */
 .segmented-control {
   display: flex;
   align-items: center;
   background: #f1f5f9;
   border-radius: 9999px;
-  padding: 3px;
+  padding: 2px;
 }
 
 .segmented-btn {
   background: transparent;
   border: none;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #64748b;
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: 9999px;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .segmented-btn.active {
   background: #ffffff;
   color: #0f172a;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   font-weight: 700;
 }
 
-/* Status indicator with dot */
+/* Status Indicator */
 .navbar-status-indicator {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 10px;
   font-weight: 600;
   color: #059669;
-  padding: 4px 8px;
+  padding: 2px 6px;
   white-space: nowrap;
 }
 
 .status-dot-green {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 9999px;
   background: #10b981;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+  box-shadow: 0 0 5px rgba(16, 185, 129, 0.8);
 }
 
-/* Dark Pill Button (REPORT) */
+/* Smaller Buttons */
 .btn-pill-dark {
-  background: var(--navy-pill);
+  background: #1e223d;
   color: #ffffff;
   border: none;
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 6px 16px;
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
   border-radius: 9999px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .btn-pill-dark:hover {
-  background: var(--navy-pill-hover);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  background: #282e4e;
 }
 
-/* White / Coral Pill Button (RUN SCAN) */
 .btn-pill-action {
-  background: var(--coral-primary);
+  background: var(--coral);
   color: #ffffff;
   border: none;
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  padding: 6px 18px;
+  letter-spacing: 0.04em;
+  padding: 4px 14px;
   border-radius: 9999px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(255, 87, 51, 0.35);
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(255, 87, 51, 0.3);
+  white-space: nowrap;
 }
 
 .btn-pill-action:hover {
   background: var(--coral-hover);
-  transform: translateY(-1px);
+  transform: translateY(-0.5px);
 }
 
 .btn-pill-action:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
-/* Settings Icon Button */
 .btn-icon-circle {
-  width: 28px;
-  height: 28px;
+  width: 25px;
+  height: 25px;
   border-radius: 9999px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: #475569;
+  color: #64748b;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .btn-icon-circle:hover {
+  color: #0f172a;
   background: #f8fafc;
-  color: #0f172a;
 }
 
 /* =======================================================
-   IMAGE 1 STYLE: HERO OVERVIEW VIEW
-   ======================================================= */
-.hero-light-card {
-  background: #f4f5f8;
-  border-radius: 24px;
-  padding: 48px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  margin-bottom: 24px;
-  color: #111827;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr 480px;
-  gap: 36px;
-  align-items: center;
-}
-
-@media (max-width: 960px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.hero-tagline {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--coral-primary);
-  background: var(--coral-subtle);
-  padding: 4px 12px;
-  border-radius: 6px;
-  display: inline-block;
-  margin-bottom: 16px;
-}
-
-.hero-title {
-  font-size: 42px;
-  font-weight: 800;
-  line-height: 1.15;
-  color: #0f172a;
-  letter-spacing: -0.03em;
-  margin-bottom: 16px;
-}
-
-.hero-description {
-  font-size: 15px;
-  color: #475569;
-  line-height: 1.6;
-  max-width: 540px;
-  margin-bottom: 24px;
-}
-
-.btn-hero-cta {
-  background: var(--coral-primary);
-  color: #ffffff;
-  border: none;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 12px 28px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(255, 87, 51, 0.35);
-}
-
-.btn-hero-cta:hover {
-  background: var(--coral-hover);
-  transform: translateY(-1px);
-}
-
-/* Floating White Posture Score Card (Matches bottom left in Image 1) */
-.hero-floating-card {
-  margin-top: 36px;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 16px 20px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  max-width: 260px;
-  border: 1px solid #e2e8f0;
-}
-
-.floating-card-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.floating-card-sub {
-  font-size: 11px;
-  color: #64748b;
-  margin-top: 2px;
-  margin-bottom: 10px;
-}
-
-.floating-card-pills {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.micro-pill {
-  font-size: 9px;
-  font-weight: 700;
-  color: #475569;
-  background: #f1f5f9;
-  padding: 2px 7px;
-  border-radius: 4px;
-}
-
-/* =======================================================
-   IMAGE 2 STYLE: TWO-COLUMN DARK DASHBOARD
+   DASHBOARD 2-COLUMN GRID (Neat & Clean)
    ======================================================= */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 420px;
-  gap: 20px;
+  grid-template-columns: 1fr 390px;
+  gap: 16px;
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 960px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Dark elevated card */
+/* Clean Dark Card */
 .clean-dark-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 18px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  margin-bottom: 20px;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  margin-bottom: 16px;
 }
 
 .card-header-cluster {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
+  gap: 10px;
   flex-wrap: wrap;
-  gap: 12px;
 }
 
 .card-title-main {
-  font-size: 17px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.01em;
 }
 
 .card-subtitle-main {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
-/* Filter pills (All, Critical, High, Medium, Low) */
+/* Filter pills */
 .filter-pills-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .filter-pill {
   background: transparent;
   border: 1px solid var(--card-border);
-  color: var(--text-secondary);
+  color: var(--text-sub);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  padding: 4px 12px;
+  padding: 3px 9px;
   border-radius: 9999px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -448,144 +324,136 @@ body {
 }
 
 .filter-pill.active {
-  background: var(--coral-primary);
-  border-color: var(--coral-primary);
+  background: var(--coral);
+  border-color: var(--coral);
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(255, 87, 51, 0.35);
 }
 
-/* Findings Item Box (Matches Image 2) */
+/* Finding Item Box */
 .finding-item-box {
-  background: var(--card-inner-bg);
+  background: var(--card-inner);
   border: 1px solid var(--card-border-subtle);
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-bottom: 12px;
-  transition: all 0.2s ease;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition: all 0.15s ease;
 }
 
 .finding-item-box:hover {
-  border-color: #3b426f;
-  transform: translateY(-1px);
+  border-color: #2b3254;
 }
 
 .finding-header-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .badge-finding {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.05em;
-  padding: 3px 8px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
   text-transform: uppercase;
   color: #ffffff;
 }
 
 .badge-finding.medium {
-  background: var(--badge-orange);
+  background: #f97316;
 }
 
-.badge-finding.high,
 .badge-finding.critical,
 .badge-finding.spoof {
-  background: var(--badge-rose);
+  background: #ef4444;
 }
 
-.badge-finding.authentic,
-.badge-finding.low {
-  background: var(--badge-emerald);
+.badge-finding.authentic {
+  background: #10b981;
 }
 
 .finding-title-text {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #ffffff;
 }
 
 .finding-desc-text {
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  margin-bottom: 12px;
+  font-size: 11px;
+  color: var(--text-sub);
+  line-height: 1.45;
+  margin-bottom: 10px;
 }
 
 .finding-resources-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
 .resource-pill {
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: #202442;
-  border: 1px solid #2d335c;
-  padding: 3px 8px;
-  border-radius: 6px;
-  color: #c4caeb;
+  gap: 4px;
+  background: #191c33;
+  border: 1px solid #232846;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: #cbd5e1;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
 }
 
 .resource-tag {
-  color: var(--coral-primary);
+  color: var(--coral);
   font-weight: 700;
 }
 
-/* =======================================================
-   SCORE TREND SVG CHART (Matches Image 2 right top)
-   ======================================================= */
+/* Compact Score Trend Chart */
 .trend-chart-container {
-  margin-top: 10px;
+  margin-top: 6px;
   position: relative;
   width: 100%;
 }
 
 .trend-svg {
   width: 100%;
-  height: 120px;
+  height: 85px;
   overflow: visible;
 }
 
 .trend-x-axis {
   display: flex;
   justify-content: space-between;
-  margin-top: 8px;
-  font-size: 10px;
+  margin-top: 6px;
+  font-size: 9.5px;
   color: var(--text-muted);
   font-family: var(--font-mono);
 }
 
-/* =======================================================
-   DRIFT METRICS CARD (Matches Image 2 right bottom)
-   ======================================================= */
+/* Compact Drift Metrics */
 .drift-controls-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-size: 11px;
-  color: var(--text-secondary);
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 10.5px;
+  color: var(--text-sub);
   flex-wrap: wrap;
 }
 
 .drift-select {
-  background: #202442;
-  border: 1px solid #2d335c;
+  background: #191c33;
+  border: 1px solid #232846;
   color: #ffffff;
-  font-size: 11px;
-  padding: 4px 10px;
-  border-radius: 6px;
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 5px;
   outline: none;
   font-family: var(--font-sans);
 }
@@ -593,41 +461,45 @@ body {
 .drift-numbers-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .drift-stat-box {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
+  background: var(--card-inner);
+  border: 1px solid var(--card-border-subtle);
+  padding: 8px 12px;
+  border-radius: 8px;
 }
 
 .drift-big-num {
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 800;
   color: #ffffff;
   line-height: 1;
 }
 
 .drift-stat-label {
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: 10.5px;
+  color: var(--text-sub);
 }
 
 .drift-accordion-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .drift-accordion-item {
-  background: var(--card-inner-bg);
+  background: var(--card-inner);
   border: 1px solid var(--card-border-subtle);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 12px;
-  color: var(--text-secondary);
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--text-sub);
   cursor: pointer;
   transition: all 0.15s ease;
   display: flex;
@@ -636,61 +508,55 @@ body {
 }
 
 .drift-accordion-item:hover {
-  background: #202442;
+  border-color: #2b3254;
   color: #ffffff;
 }
 
-/* =======================================================
-   DROPZONE & BENCHMARK CARDS
-   ======================================================= */
+/* Dropzone & Benchmark Cards */
 .upload-dropzone-box {
-  border: 2px dashed #2d335c;
-  border-radius: 12px;
-  padding: 24px;
+  border: 1.5px dashed #282e4e;
+  border-radius: 10px;
+  padding: 16px;
   text-align: center;
-  background: rgba(22, 25, 45, 0.5);
+  background: rgba(16, 18, 33, 0.4);
   cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 16px;
+  transition: all 0.15s ease;
+  margin-bottom: 12px;
 }
 
 .upload-dropzone-box:hover,
 .upload-dropzone-box.dragging {
-  border-color: var(--coral-primary);
-  background: rgba(255, 87, 51, 0.05);
+  border-color: var(--coral);
+  background: rgba(255, 87, 51, 0.04);
 }
 
 .benchmark-card-item {
-  background: var(--card-inner-bg);
+  background: var(--card-inner);
   border: 1px solid var(--card-border-subtle);
-  border-radius: 10px;
-  padding: 12px 14px;
+  border-radius: 8px;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
   transition: all 0.15s ease;
-  margin-bottom: 8px;
   width: 100%;
   text-align: left;
 }
 
 .benchmark-card-item:hover {
-  border-color: #3b426f;
-  background: #202442;
-  transform: translateX(2px);
+  border-color: #2b3254;
+  background: #191c33;
 }
 
-/* Footer */
+/* Minimal Footer */
 .app-footer {
-  margin-top: 40px;
-  padding-top: 20px;
+  margin-top: 24px;
+  padding-top: 14px;
   border-top: 1px solid var(--card-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-muted);
-  flex-wrap: wrap;
-  gap: 12px;
 }

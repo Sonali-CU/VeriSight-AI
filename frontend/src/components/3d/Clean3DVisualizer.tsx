@@ -1,110 +1,149 @@
 import React, { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Float, Text } from '@react-three/drei';
+import { OrbitControls, Float } from '@react-three/drei';
 import * as THREE from 'three';
 import { isWebGLAvailable } from '../../utils/webgl';
 
-function ArchitecturalForensicRing({ isProcessing = false }: { isProcessing?: boolean }) {
-  const ringRef = useRef<THREE.Mesh>(null);
-  const nodeRef = useRef<THREE.Group>(null);
+function AestheticRingAndNodes({ isProcessing = false }: { isProcessing?: boolean }) {
+  const outerRingRef = useRef<THREE.Mesh>(null);
+  const innerRingRef = useRef<THREE.Mesh>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+  const node1Ref = useRef<THREE.Group>(null);
   const node2Ref = useRef<THREE.Group>(null);
+  const pointsRef = useRef<THREE.Points>(null);
+
+  // Subtle ambient micro-particles
+  const particles = useMemo(() => {
+    const coords = [];
+    const count = 180;
+    for (let i = 0; i < count; i++) {
+      const u = Math.random();
+      const v = Math.random();
+      const theta = u * 2.0 * Math.PI;
+      const phi = Math.acos(2.0 * v - 1.0);
+      const r = 1.6 + (Math.random() - 0.5) * 0.3;
+      coords.push(
+        r * Math.sin(phi) * Math.cos(theta),
+        r * Math.sin(phi) * Math.sin(theta),
+        r * Math.cos(phi)
+      );
+    }
+    return new Float32Array(coords);
+  }, []);
 
   useFrame((state, delta) => {
-    const speed = isProcessing ? 1.0 : 0.35;
+    const speed = isProcessing ? 0.9 : 0.3;
     const t = state.clock.getElapsedTime() * speed;
 
-    if (ringRef.current) {
-      ringRef.current.rotation.z = t * 0.15;
+    if (outerRingRef.current) {
+      outerRingRef.current.rotation.z = t * 0.2;
+      outerRingRef.current.rotation.x = 0.4 + Math.sin(t * 0.1) * 0.05;
     }
 
-    if (nodeRef.current) {
-      // Orbit around the ring
-      const angle = t * 0.4;
-      const radius = 1.45;
-      nodeRef.current.position.x = Math.cos(angle) * radius;
-      nodeRef.current.position.y = Math.sin(angle) * radius;
-      nodeRef.current.position.z = Math.sin(angle * 2) * 0.15;
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.z = -t * 0.25;
+    }
+
+    if (coreRef.current) {
+      coreRef.current.rotation.y += delta * speed * 0.5;
+    }
+
+    if (node1Ref.current) {
+      const angle = t * 0.5;
+      const r = 1.4;
+      node1Ref.current.position.x = Math.cos(angle) * r;
+      node1Ref.current.position.y = Math.sin(angle) * r;
+      node1Ref.current.position.z = Math.sin(angle * 2) * 0.15;
     }
 
     if (node2Ref.current) {
-      const angle = t * 0.4 + Math.PI;
-      const radius = 1.45;
-      node2Ref.current.position.x = Math.cos(angle) * radius;
-      node2Ref.current.position.y = Math.sin(angle) * radius;
+      const angle = t * 0.5 + Math.PI;
+      const r = 1.4;
+      node2Ref.current.position.x = Math.cos(angle) * r;
+      node2Ref.current.position.y = Math.sin(angle) * r;
       node2Ref.current.position.z = Math.cos(angle * 2) * 0.15;
+    }
+
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y += delta * speed * 0.1;
     }
   });
 
   return (
-    <group rotation={[0.4, -0.3, 0]}>
-      {/* Smooth Architectural Ring / Arc (Matches User's Image 1) */}
-      <mesh ref={ringRef}>
-        <torusGeometry args={[1.45, 0.22, 32, 100]} />
+    <group rotation={[0.35, -0.25, 0]}>
+      {/* Outer Smooth Matte Architectural Ring */}
+      <mesh ref={outerRingRef}>
+        <torusGeometry args={[1.4, 0.14, 24, 80]} />
         <meshStandardMaterial
-          color="#cfd4e2"
-          roughness={0.35}
-          metalness={0.15}
+          color="#2e3558"
+          roughness={0.4}
+          metalness={0.6}
         />
       </mesh>
 
-      {/* Subtle Inner Accent Wire Ring */}
-      <mesh>
-        <torusGeometry args={[1.22, 0.015, 16, 64]} />
-        <meshBasicMaterial color="#ff5733" transparent opacity={0.6} />
+      {/* Thin Inner Accent Ring */}
+      <mesh ref={innerRingRef}>
+        <torusGeometry args={[1.18, 0.012, 16, 64]} />
+        <meshBasicMaterial
+          color={isProcessing ? "#ff5733" : "#6366f1"}
+          transparent
+          opacity={0.7}
+        />
       </mesh>
 
-      {/* Orbiting Forensic Node 1 (Matches dark IAM node in Image 1) */}
-      <group ref={nodeRef}>
+      {/* Floating Center Neural Core Orb */}
+      <mesh ref={coreRef}>
+        <icosahedronGeometry args={[0.42, 2]} />
+        <meshStandardMaterial
+          color={isProcessing ? "#ff5733" : "#38bdf8"}
+          emissive={isProcessing ? "#ff5733" : "#0284c7"}
+          emissiveIntensity={isProcessing ? 0.7 : 0.35}
+          roughness={0.3}
+          metalness={0.8}
+        />
+      </mesh>
+
+      {/* Orbiting Satellite Node 1 */}
+      <group ref={node1Ref}>
         <mesh>
-          <sphereGeometry args={[0.26, 32, 32]} />
+          <sphereGeometry args={[0.14, 24, 24]} />
           <meshStandardMaterial
-            color="#1b1f3b"
+            color="#ff5733"
+            emissive="#ff5733"
+            emissiveIntensity={0.6}
             roughness={0.2}
-            metalness={0.8}
           />
         </mesh>
-        {/* Glow halo */}
-        <mesh scale={1.25}>
-          <sphereGeometry args={[0.26, 16, 16]} />
-          <meshBasicMaterial
-            color={isProcessing ? "#ff5733" : "#6366f1"}
-            transparent
-            opacity={0.3}
-          />
-        </mesh>
-        <Text
-          position={[0, 0, 0.3]}
-          fontSize={0.11}
-          color="#ffffff"
-          anchorX="center"
-          anchorY="middle"
-          font="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff"
-        >
-          {isProcessing ? "AI" : "SCAN"}
-        </Text>
       </group>
 
-      {/* Orbiting Forensic Node 2 */}
+      {/* Orbiting Satellite Node 2 */}
       <group ref={node2Ref}>
         <mesh>
-          <sphereGeometry args={[0.2, 32, 32]} />
+          <sphereGeometry args={[0.11, 24, 24]} />
           <meshStandardMaterial
-            color="#2a3055"
+            color="#38bdf8"
+            emissive="#0284c7"
+            emissiveIntensity={0.5}
             roughness={0.3}
-            metalness={0.7}
           />
         </mesh>
-        <Text
-          position={[0, 0, 0.24]}
-          fontSize={0.09}
-          color="#ffffff"
-          anchorX="center"
-          anchorY="middle"
-          font="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff"
-        >
-          FFT
-        </Text>
       </group>
+
+      {/* Ambient Points Constellation */}
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            args={[particles, 3]}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.02}
+          color="#94a3b8"
+          transparent
+          opacity={0.4}
+        />
+      </points>
     </group>
   );
 }
@@ -114,7 +153,7 @@ interface Clean3DVisualizerProps {
   height?: string;
 }
 
-export default function Clean3DVisualizer({ isProcessing = false, height = '320px' }: Clean3DVisualizerProps) {
+export default function Clean3DVisualizer({ isProcessing = false, height = '220px' }: Clean3DVisualizerProps) {
   const [webgl, setWebgl] = useState(true);
 
   useEffect(() => {
@@ -125,45 +164,53 @@ export default function Clean3DVisualizer({ isProcessing = false, height = '320p
     return (
       <div 
         style={{ height }}
-        className="flex items-center justify-center bg-slate-900/40 rounded-xl border border-slate-800 text-slate-400 text-xs font-mono"
+        className="flex items-center justify-center bg-slate-900/30 rounded-xl text-slate-500 text-[10px] font-mono"
       >
-        3D Engine Offline
+        3D Core Standby
       </div>
     );
   }
 
   return (
     <div 
-      style={{ height, position: 'relative', width: '100%', borderRadius: '18px', overflow: 'hidden' }}
+      style={{
+        height,
+        position: 'relative',
+        width: '100%',
+        borderRadius: '14px',
+        overflow: 'hidden',
+        background: 'radial-gradient(circle at center, rgba(30, 35, 65, 0.4) 0%, transparent 70%)'
+      }}
     >
       <Canvas
-        camera={{ position: [0, 0, 3.8], fov: 45 }}
+        camera={{ position: [0, 0, 3.4], fov: 42 }}
         gl={{ antialias: true, alpha: true }}
       >
-        <ambientLight intensity={1.2} />
-        <directionalLight position={[5, 8, 5]} intensity={1.5} />
-        <pointLight position={[-4, -4, -2]} intensity={0.8} color="#ff5733" />
-        <Float speed={1.2} rotationIntensity={0.2} floatIntensity={0.3}>
-          <ArchitecturalForensicRing isProcessing={isProcessing} />
+        <ambientLight intensity={1.1} />
+        <directionalLight position={[4, 6, 4]} intensity={1.4} />
+        <pointLight position={[-3, -3, 2]} intensity={0.9} color={isProcessing ? "#ff5733" : "#38bdf8"} />
+        <Float speed={1.2} rotationIntensity={0.2} floatIntensity={0.25}>
+          <AestheticRingAndNodes isProcessing={isProcessing} />
         </Float>
         <OrbitControls
           enableZoom={false}
           enablePan={false}
           autoRotate={false}
-          rotateSpeed={0.5}
+          rotateSpeed={0.4}
         />
       </Canvas>
 
       <div style={{
         position: 'absolute',
-        bottom: '10px',
-        right: '14px',
-        fontSize: '10px',
+        bottom: '8px',
+        right: '12px',
+        fontSize: '9px',
         fontFamily: 'var(--font-mono)',
-        color: '#8b95be',
-        pointerEvents: 'none'
+        color: '#636c92',
+        pointerEvents: 'none',
+        letterSpacing: '0.05em'
       }}>
-        DRAG TO ORBIT 3D
+        3D TELEMETRY · DRAG TO ROTATE
       </div>
     </div>
   );

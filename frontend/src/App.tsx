@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import {
   ShieldCheck,
-  ShieldAlert,
   Search,
   BarChart3,
   BookOpen,
@@ -11,19 +10,11 @@ import {
   Layers,
   UploadCloud,
   CheckCircle2,
-  AlertTriangle,
-  HelpCircle,
   Copy,
   Check,
-  Activity,
-  Scan,
   RefreshCw,
-  Sliders,
-  ExternalLink,
-  History,
-  Settings,
-  ChevronRight,
-  ChevronDown
+  HelpCircle,
+  ExternalLink
 } from 'lucide-react';
 
 import AudioForensicView from './components/AudioForensicView';
@@ -44,22 +35,17 @@ import { formatBytes } from './utils/webgl';
 const API_BASE = '';
 
 export default function App() {
-  // Navigation Tabs matching reference: OVERVIEW | FINDINGS | EVIDENCE & 3D | MODELS | AUDIT LOG
   const [activeTab, setActiveTab] = useState<'overview' | 'findings' | 'visuals' | 'models' | 'audit'>('findings');
-
-  // Mode: Demo vs Live (Matches Demo/Live toggle in reference)
   const [mode, setMode] = useState<'demo' | 'live'>('demo');
 
   // Backend Health & Models
   const [health, setHealth] = useState<Health | null>(null);
   const [models, setModels] = useState<Model[]>([]);
-  const [statusMessage, setStatusMessage] = useState('Neural backend online');
+  const [statusMessage, setStatusMessage] = useState('Online');
 
-  // Active Modality & Video Submode
+  // Modality & Video Mode
   const [activeModality, setActiveModality] = useState<'image' | 'video' | 'audio' | 'fusion'>('image');
   const [videoMode, setVideoMode] = useState<'temporal' | 'frame'>('temporal');
-
-  // Filter in Findings (All, Critical, High, Medium, Low)
   const [activeFilter, setActiveFilter] = useState<'all' | 'critical' | 'high' | 'medium' | 'low'>('all');
 
   // File Upload State
@@ -67,7 +53,7 @@ export default function App() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Prediction & Inspection States
+  // Inspection & Prediction State
   const [isInspecting, setIsInspecting] = useState(false);
   const [isPredicting, setIsPredicting] = useState(false);
   const [inspectResult, setInspectResult] = useState<InspectResult | null>(null);
@@ -78,28 +64,27 @@ export default function App() {
   const [historyItems, setHistoryItems] = useState<AnalysisHistoryItem[]>([]);
   const [copiedHash, setCopiedHash] = useState(false);
 
-  // Accordion state for drift card
+  // Drift Accordion State
   const [expandedSection, setExpandedSection] = useState<string | null>('resolved');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Connect to FastAPI backend
   async function refreshSystem() {
     try {
-      setStatusMessage('Checking FastAPI neural bridge...');
+      setStatusMessage('Checking backend...');
       const [hRes, mRes] = await Promise.all([
         fetch(`${API_BASE}/health`),
         fetch(`${API_BASE}/api/v1/models`)
       ]);
-      if (!hRes.ok || !mRes.ok) throw new Error('Backend offline');
+      if (!hRes.ok || !mRes.ok) throw new Error('Offline');
       const healthJson = await hRes.json();
       const modelsJson = await mRes.json();
       setHealth(healthJson);
       setModels(modelsJson.models || []);
-      setStatusMessage('Neural backend online');
+      setStatusMessage('Neural engine ready');
     } catch {
       setHealth(null);
-      setStatusMessage('Offline (port 8000 unreachable)');
+      setStatusMessage('Backend offline');
     }
   }
 
@@ -107,7 +92,6 @@ export default function App() {
     refreshSystem();
   }, []);
 
-  // Update object preview URL
   useEffect(() => {
     if (!file) {
       setPreviewUrl(null);
@@ -118,7 +102,6 @@ export default function App() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  // Handle file select
   function handleFileSelect(selected: File | null) {
     if (!selected) return;
     setFile(selected);
@@ -133,7 +116,7 @@ export default function App() {
     } else if (['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
       setActiveModality('image');
     }
-    setStatusMessage(`Loaded: ${selected.name} (${formatBytes(selected.size)})`);
+    setStatusMessage(`${selected.name} (${formatBytes(selected.size)})`);
   }
 
   function handleDrop(e: React.DragEvent) {
@@ -144,25 +127,23 @@ export default function App() {
     }
   }
 
-  // 1-Click Curated Benchmark Kit
   async function loadSample(filename: string, mod: 'image' | 'video' | 'audio' | 'fusion') {
     try {
-      setStatusMessage(`Fetching: ${filename}...`);
+      setStatusMessage(`Loading ${filename}...`);
       const res = await fetch(`${API_BASE}/api/v1/samples/${filename}`);
-      if (!res.ok) throw new Error(`Sample fetch failed: ${res.statusText}`);
+      if (!res.ok) throw new Error(`Fetch failed`);
       const blob = await res.blob();
       const sampleFile = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
       setActiveModality(mod);
       setFile(sampleFile);
       setInspectResult(null);
       setPredictionData(null);
-      setStatusMessage(`Loaded benchmark: ${filename}`);
+      setStatusMessage(`Loaded: ${filename}`);
     } catch (err: any) {
-      setStatusMessage(`Error loading sample: ${err.message}`);
+      setStatusMessage(`Error loading: ${err.message}`);
     }
   }
 
-  // SHA-256 Inspection
   async function runInspection() {
     if (!file) return;
     setIsInspecting(true);
@@ -171,14 +152,11 @@ export default function App() {
     formData.append('file', file);
 
     try {
-      const res = await fetch(`${API_BASE}/api/v1/inspect`, {
-        method: 'POST',
-        body: formData
-      });
+      const res = await fetch(`${API_BASE}/api/v1/inspect`, { method: 'POST', body: formData });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Inspection failed');
       setInspectResult(data);
-      setStatusMessage('SHA-256 hash verified');
+      setStatusMessage('SHA-256 verified');
     } catch (err: any) {
       setStatusMessage(`Inspection error: ${err.message}`);
     } finally {
@@ -186,7 +164,6 @@ export default function App() {
     }
   }
 
-  // AI Prediction Pipeline
   async function runPrediction() {
     if (!file) return;
     setIsPredicting(true);
@@ -201,22 +178,18 @@ export default function App() {
     }
 
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        body: formData
-      });
+      const res = await fetch(endpoint, { method: 'POST', body: formData });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || 'Prediction failed');
+      if (!res.ok) throw new Error(data.detail || 'Scan failed');
 
       setPredictionData(data);
       const resObj = data.result;
       const verdictStr = resObj.verdict || (resObj.prediction === 'fake' ? 'SPOOF-LIKE' : 'REAL-LIKE');
-      setStatusMessage(`Scan complete: ${verdictStr}`);
+      setStatusMessage(`Scan: ${verdictStr}`);
 
-      // Save to history
       const historyItem: AnalysisHistoryItem = {
         id: Math.random().toString(36).substring(2, 9),
-        timestamp: new Date().toLocaleTimeString(),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         filename: file.name,
         modality: activeModality,
         verdict: verdictStr as any,
@@ -257,14 +230,15 @@ export default function App() {
   return (
     <div className="app-shell">
       {/* =========================================================================
-          FLOATING WHITE PILL NAVBAR (Matches reference screenshots)
+          SLIM FLOATING WHITE PILL NAVBAR
           ========================================================================= */}
       <div className="floating-navbar-wrapper">
         <header className="floating-navbar">
-          {/* Left: Brand Pill & Nav Links */}
+          {/* Brand & Tabs */}
           <div className="navbar-left-group">
             <div className="brand-pill">
-              VERISIGHT
+              <ShieldCheck size={13} className="text-orange-400" />
+              <span>VERISIGHT</span>
             </div>
 
             <nav className="nav-links">
@@ -300,14 +274,14 @@ export default function App() {
                 className={`nav-link-btn ${activeTab === 'audit' ? 'active' : ''}`}
                 onClick={() => setActiveTab('audit')}
               >
-                AUDIT LOG
+                AUDIT
               </button>
             </nav>
           </div>
 
-          {/* Right: Demo/Live Toggle, Modality Pills, Status, Report, Run Scan */}
+          {/* Right Controls: Mode, Modality, Status, Actions */}
           <div className="navbar-right-group">
-            {/* Demo | Live Toggle */}
+            {/* Demo / Live */}
             <div className="segmented-control">
               <button
                 className={`segmented-btn ${mode === 'demo' ? 'active' : ''}`}
@@ -323,7 +297,7 @@ export default function App() {
               </button>
             </div>
 
-            {/* Modality Selector Pills */}
+            {/* Modality */}
             <div className="segmented-control">
               <button
                 className={`segmented-btn ${activeModality === 'image' ? 'active' : ''}`}
@@ -351,22 +325,18 @@ export default function App() {
               </button>
             </div>
 
-            {/* Status indicator */}
+            {/* Status dot */}
             <div className="navbar-status-indicator">
               <span className="status-dot-green" />
-              <span>{health?.status === 'ok' ? 'Neural Ready' : 'Connecting'}</span>
+              <span>{health?.status === 'ok' ? 'Ready' : 'Connecting'}</span>
             </div>
 
-            {/* Report Pill Button */}
-            <button
-              className="btn-pill-dark"
-              onClick={() => setIsHistoryOpen(true)}
-              title="View Forensic Audit Trail"
-            >
+            {/* Report */}
+            <button className="btn-pill-dark" onClick={() => setIsHistoryOpen(true)}>
               REPORT ({historyItems.length})
             </button>
 
-            {/* Run Scan Pill Button */}
+            {/* Run Scan */}
             <button
               className="btn-pill-action"
               disabled={!file || isPredicting}
@@ -375,88 +345,100 @@ export default function App() {
               {isPredicting ? 'SCANNING...' : 'RUN SCAN'}
             </button>
 
-            {/* Refresh / Settings Button */}
-            <button
-              className="btn-icon-circle"
-              onClick={refreshSystem}
-              title="Refresh Neural Engine"
-            >
-              <RefreshCw size={13} />
+            {/* Refresh */}
+            <button className="btn-icon-circle" onClick={refreshSystem} title="Refresh">
+              <RefreshCw size={11} />
             </button>
           </div>
         </header>
       </div>
 
       {/* =========================================================================
-          MAIN DASHBOARD BODY
+          MAIN CONTAINER
           ========================================================================= */}
       <main className="dashboard-container">
         {/* =====================================================================
-            VIEW 1: OVERVIEW HERO (Matches Image 1 reference)
+            VIEW 1: OVERVIEW (Light Hero Card)
             ===================================================================== */}
         {activeTab === 'overview' && (
-          <div>
-            <div className="hero-light-card">
-              <div className="hero-grid">
-                <div>
-                  <span className="hero-tagline">FROM INGESTION TO VERIFICATION</span>
-                  <h1 className="hero-title">
-                    Multimodal AI Defense.<br />
-                    Built for Teams That Ship.
-                  </h1>
-                  <p className="hero-description">
-                    It scans imagery, voice, and video, ranks mathematical anomalies, exposes how generative models create synthetic media, and outputs court-admissible forensic proof.
-                  </p>
+          <div className="clean-dark-card" style={{ background: '#f8fafc', color: '#0f172a', padding: '32px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '24px', alignItems: 'center' }}>
+              <div>
+                <span style={{
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  letterSpacing: '0.08em',
+                  color: '#ff5733',
+                  background: 'rgba(255, 87, 51, 0.1)',
+                  padding: '3px 10px',
+                  borderRadius: '9999px',
+                  display: 'inline-block',
+                  marginBottom: '12px'
+                }}>
+                  NEURAL FORENSIC ENGINE
+                </span>
 
-                  <button
-                    className="btn-hero-cta"
-                    onClick={() => setActiveTab('findings')}
-                  >
-                    RUN A SCAN
-                  </button>
+                <h1 style={{ fontSize: '32px', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.15, marginBottom: '10px' }}>
+                  Multimodal Deepfake Defense.
+                </h1>
 
-                  {/* Floating White Card (Matches Image 1 bottom-left) */}
-                  <div className="hero-floating-card">
-                    <div className="floating-card-title">Authenticity score 95%</div>
-                    <div className="floating-card-sub">6 benchmark samples, 0 critical flaws</div>
-                    <div className="floating-card-pills">
-                      <span className="micro-pill">2D-FFT</span>
-                      <span className="micro-pill">WAV2VEC2</span>
-                      <span className="micro-pill">BILSTM</span>
-                      <span className="micro-pill">DRIFT</span>
-                    </div>
+                <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5, maxWidth: '480px', marginBottom: '18px' }}>
+                  Instant detection across imagery, speech, and video with court-admissible SHA-256 evidence.
+                </p>
+
+                <button
+                  className="btn-pill-action"
+                  style={{ padding: '7px 20px', fontSize: '12px' }}
+                  onClick={() => setActiveTab('findings')}
+                >
+                  RUN A SCAN
+                </button>
+
+                <div style={{
+                  marginTop: '24px',
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '10px',
+                  padding: '12px 16px',
+                  maxWidth: '240px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+                }}>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>Posture Score 95%</div>
+                  <div style={{ fontSize: '10px', color: '#64748b', marginTop: '1px', marginBottom: '8px' }}>
+                    6 benchmarks verified, 0 critical flaws
+                  </div>
+                  <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#475569', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>2D-FFT</span>
+                    <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#475569', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>WAV2VEC2</span>
+                    <span style={{ fontSize: '8.5px', fontWeight: 700, color: '#475569', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>BILSTM</span>
                   </div>
                 </div>
+              </div>
 
-                {/* Right side: Architectural 3D Ring (Matches Image 1) */}
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <Clean3DVisualizer isProcessing={isPredicting} height="360px" />
-                </div>
+              <div>
+                <Clean3DVisualizer isProcessing={isPredicting} height="240px" />
               </div>
             </div>
           </div>
         )}
 
         {/* =====================================================================
-            VIEW 2: FINDINGS & DETECTION DASHBOARD (Matches Image 2 reference)
+            VIEW 2: FINDINGS (Matches Clean 2-Column Studio Dashboard)
             ===================================================================== */}
         {activeTab === 'findings' && (
           <div className="dashboard-grid">
-            {/* -----------------------------------------------------------------
-                LEFT COLUMN: FINDINGS LIST & INGESTION
-                ----------------------------------------------------------------- */}
+            {/* LEFT COLUMN: FINDINGS & SAMPLES */}
             <div>
               <div className="clean-dark-card">
-                {/* Findings Header */}
+                {/* Header & Filter Pills */}
                 <div className="card-header-cluster">
                   <div>
                     <h2 className="card-title-main">Findings</h2>
                     <p className="card-subtitle-main">
-                      {result ? '1 problem · 2 affected signals' : 'Select or upload a media sample to evaluate forensic integrity'}
+                      {result ? '1 problem · 2 affected signals' : 'Select a sample or drop a file, then click RUN SCAN'}
                     </p>
                   </div>
 
-                  {/* Filter Pills: All | Critical | High | Medium | Low */}
                   <div className="filter-pills-row">
                     <button
                       className={`filter-pill ${activeFilter === 'all' ? 'active' : ''}`}
@@ -491,7 +473,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* ACTIVE RESULT FINDING ITEM (Matches Image 2 format) */}
+                {/* Finding Item */}
                 {result ? (
                   <div className="finding-item-box">
                     <div className="finding-header-row">
@@ -500,14 +482,14 @@ export default function App() {
                       </span>
                       <span className="finding-title-text">
                         {isSpoof && `${activeModality.toUpperCase()} synthetic diffusion anomaly detected`}
-                        {isReal && `${activeModality.toUpperCase()} media conforms to physical acoustic/optical laws`}
+                        {isReal && `${activeModality.toUpperCase()} conforms to natural camera / acoustic laws`}
                         {isInconclusive && `${activeModality.toUpperCase()} borderline composite score (human review needed)`}
                       </span>
                     </div>
 
                     <p className="finding-desc-text">
-                      {isSpoof && 'High-frequency spectral void identified. Fourier azimuthal decay deviates from natural 1/f camera optics, characteristic of generative diffusion.'}
-                      {isReal && 'Natural harmonic formant structures and smooth inter-frame optical flow confirmed. No synthetic interpolation seams found.'}
+                      {isSpoof && 'High-frequency spectral void identified. Fourier azimuthal decay deviates from natural 1/f camera optics.'}
+                      {isReal && 'Natural harmonic formant structures and smooth inter-frame motion confirmed.'}
                       {isInconclusive && 'Confidence falls within the 44%-56% threshold. Common in heavily compressed social media transfers.'}
                     </p>
 
@@ -517,40 +499,39 @@ export default function App() {
                         file: <span className="resource-tag">{file?.name || 'sample'}</span>
                       </span>
                       <span className="resource-pill">
-                        model: <span className="resource-tag">{result.model || 'EfficientNet + FFT'}</span>
+                        model: <span className="resource-tag">{result.model || 'Ensemble'}</span>
                       </span>
                       <span className="resource-pill">
-                        confidence: <span className="resource-tag">{(confidenceVal * 100).toFixed(1)}%</span>
+                        score: <span className="resource-tag">{(confidenceVal * 100).toFixed(1)}%</span>
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="finding-item-box" style={{ textAlign: 'center', padding: '28px 16px' }}>
-                    <div className="text-sm font-semibold text-slate-300">No Active Finding Yet</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      Choose a sample below or drag and drop a file, then click <strong>RUN SCAN</strong> in the top navbar.
+                  <div className="finding-item-box" style={{ textAlign: 'center', padding: '20px 10px' }}>
+                    <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                      Ready for analysis · Choose a sample below or drop a custom media file.
                     </div>
                   </div>
                 )}
 
-                {/* DEMO MODE: Curated Benchmark Test Cards */}
+                {/* Mode: Demo (6 Curated Samples) */}
                 {mode === 'demo' && (
-                  <div style={{ marginTop: '20px' }}>
-                    <div className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                      1-Click Curated Benchmark Kit
+                  <div style={{ marginTop: '14px' }}>
+                    <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                      Curated Benchmarks (1-Click)
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '8px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
                       <button
                         type="button"
                         className="benchmark-card-item"
                         onClick={() => loadSample('01_Authentic_Human_Face.jpeg', 'image')}
                       >
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff' }}>Authentic Human Face</div>
-                          <div style={{ fontSize: '10px', color: '#8b95be' }}>01_Authentic_Human_Face.jpeg</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Authentic Face</div>
+                          <div style={{ fontSize: '9.5px', color: '#64748b' }}>01_Authentic_Human_Face.jpeg</div>
                         </div>
-                        <span className="badge-finding authentic">IMAGE: REAL</span>
+                        <span className="badge-finding authentic">REAL</span>
                       </button>
 
                       <button
@@ -559,10 +540,10 @@ export default function App() {
                         onClick={() => loadSample('07_Synthetic_GenAI_Face_Sample.png', 'image')}
                       >
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff' }}>GenAI Diffusion Face</div>
-                          <div style={{ fontSize: '10px', color: '#8b95be' }}>07_Synthetic_GenAI_Face_Sample.png</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>GenAI Face</div>
+                          <div style={{ fontSize: '9.5px', color: '#64748b' }}>07_Synthetic_GenAI_Face.png</div>
                         </div>
-                        <span className="badge-finding spoof">IMAGE: FAKE</span>
+                        <span className="badge-finding critical">FAKE</span>
                       </button>
 
                       <button
@@ -571,10 +552,10 @@ export default function App() {
                         onClick={() => loadSample('02_Authentic_Human_Voice.flac', 'audio')}
                       >
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff' }}>Authentic Human Speech</div>
-                          <div style={{ fontSize: '10px', color: '#8b95be' }}>02_Authentic_Human_Voice.flac</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Human Speech</div>
+                          <div style={{ fontSize: '9.5px', color: '#64748b' }}>02_Authentic_Human_Voice.flac</div>
                         </div>
-                        <span className="badge-finding authentic">AUDIO: REAL</span>
+                        <span className="badge-finding authentic">REAL</span>
                       </button>
 
                       <button
@@ -583,10 +564,10 @@ export default function App() {
                         onClick={() => loadSample('03_AI_Synthesized_Spoof_Voice.flac', 'audio')}
                       >
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff' }}>AI Voice Clone (TTS)</div>
-                          <div style={{ fontSize: '10px', color: '#8b95be' }}>03_AI_Synthesized_Spoof_Voice.flac</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Voice Clone</div>
+                          <div style={{ fontSize: '9.5px', color: '#64748b' }}>03_AI_Synthesized_Spoof.flac</div>
                         </div>
-                        <span className="badge-finding spoof">AUDIO: SPOOF</span>
+                        <span className="badge-finding critical">SPOOF</span>
                       </button>
 
                       <button
@@ -595,10 +576,10 @@ export default function App() {
                         onClick={() => loadSample('05_Video_Deepfake_Investigation.mp4', 'video')}
                       >
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff' }}>Authentic Interview Video</div>
-                          <div style={{ fontSize: '10px', color: '#8b95be' }}>05_Video_Deepfake_Investigation.mp4</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Interview Video</div>
+                          <div style={{ fontSize: '9.5px', color: '#64748b' }}>05_Video_Investigation.mp4</div>
                         </div>
-                        <span className="badge-finding authentic">VIDEO: REAL</span>
+                        <span className="badge-finding authentic">REAL</span>
                       </button>
 
                       <button
@@ -607,18 +588,18 @@ export default function App() {
                         onClick={() => loadSample('06_Multimodal_Video_Sample.mp4', 'video')}
                       >
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffffff' }}>Manipulated Video Face Swap</div>
-                          <div style={{ fontSize: '10px', color: '#8b95be' }}>06_Multimodal_Video_Sample.mp4</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Deepfake Swap</div>
+                          <div style={{ fontSize: '9.5px', color: '#64748b' }}>06_Multimodal_Video.mp4</div>
                         </div>
-                        <span className="badge-finding spoof">VIDEO: FAKE</span>
+                        <span className="badge-finding critical">FAKE</span>
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* LIVE MODE: Clean Drag-and-Drop Ingestion */}
+                {/* Mode: Live (File Dropzone) */}
                 {mode === 'live' && (
-                  <div style={{ marginTop: '20px' }}>
+                  <div style={{ marginTop: '14px' }}>
                     <div
                       className={`upload-dropzone-box ${isDragging ? 'dragging' : ''}`}
                       onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
@@ -640,132 +621,108 @@ export default function App() {
                         onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)}
                       />
 
-                      <UploadCloud size={28} style={{ color: '#ff5733', margin: '0 auto 8px' }} />
-                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
-                        Click to select or drag & drop {activeModality.toUpperCase()} file
+                      <UploadCloud size={20} style={{ color: '#ff5733', margin: '0 auto 4px' }} />
+                      <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#ffffff' }}>
+                        Drop {activeModality.toUpperCase()} file or click to browse
                       </div>
-                      <div style={{ fontSize: '11px', color: '#8b95be', marginTop: '4px' }}>
-                        Supports JPG, PNG, MP4, WAV, FLAC · Evaluated on local CPU pipeline
+                      <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px' }}>
+                        Supports JPG, PNG, MP4, WAV, FLAC · Evaluated on local CPU
                       </div>
 
                       {file && (
                         <div style={{
-                          marginTop: '12px',
+                          marginTop: '8px',
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '6px',
-                          background: '#202442',
-                          padding: '4px 12px',
+                          gap: '5px',
+                          background: '#191c33',
+                          padding: '3px 10px',
                           borderRadius: '9999px',
-                          fontSize: '11px',
+                          fontSize: '10px',
                           color: '#10b981',
                           fontWeight: 600
                         }}>
-                          <CheckCircle2 size={13} />
+                          <CheckCircle2 size={11} />
                           <span>{file.name} ({formatBytes(file.size)})</span>
                         </div>
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                      <button
-                        className="btn-pill-dark"
-                        style={{ flex: 1, padding: '10px' }}
-                        disabled={!file || isInspecting}
-                        onClick={runInspection}
-                      >
-                        {isInspecting ? 'Hashing...' : 'Inspect SHA-256 Bitstream'}
-                      </button>
-                    </div>
+                    <button
+                      className="btn-pill-dark"
+                      style={{ width: '100%', padding: '6px' }}
+                      disabled={!file || isInspecting}
+                      onClick={runInspection}
+                    >
+                      {isInspecting ? 'Hashing...' : 'Inspect SHA-256 Bitstream'}
+                    </button>
                   </div>
                 )}
 
-                {/* SHA-256 Digest Row */}
+                {/* SHA-256 Box */}
                 {(sha256Val || inspectResult) && (
                   <div style={{
-                    marginTop: '16px',
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    background: '#16192d',
-                    border: '1px solid #212642',
+                    marginTop: '12px',
+                    padding: '8px 12px',
+                    borderRadius: '7px',
+                    background: '#101221',
+                    border: '1px solid #191c33',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    fontSize: '11px',
+                    fontSize: '10px',
                     fontFamily: 'var(--font-mono)'
                   }}>
-                    <span style={{ color: '#8b95be', marginRight: '8px' }}>SHA-256:</span>
-                    <span style={{ color: '#38bdf8', wordBreak: 'break-all' }}>
+                    <span style={{ color: '#64748b' }}>SHA-256:</span>
+                    <span style={{ color: '#38bdf8', wordBreak: 'break-all', marginLeft: '6px' }}>
                       {sha256Val || inspectResult?.sha256}
                     </span>
                     <button
                       onClick={copyHashToClipboard}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: copiedHash ? '#10b981' : '#9da5ca',
-                        cursor: 'pointer',
-                        marginLeft: '10px'
-                      }}
-                      title="Copy SHA-256 Hash"
+                      style={{ background: 'transparent', border: 'none', color: copiedHash ? '#10b981' : '#94a3b8', cursor: 'pointer', marginLeft: '8px' }}
+                      title="Copy"
                     >
-                      {copiedHash ? <Check size={14} /> : <Copy size={14} />}
+                      {copiedHash ? <Check size={12} /> : <Copy size={12} />}
                     </button>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* -----------------------------------------------------------------
-                RIGHT COLUMN: SCORE TREND & DRIFT CARD (Matches Image 2 right)
-                ----------------------------------------------------------------- */}
+            {/* RIGHT COLUMN: SCORE TREND & DRIFT */}
             <div>
-              {/* TOP RIGHT: SCORE TREND CARD */}
+              {/* Score Trend Card */}
               <div className="clean-dark-card">
-                <div className="card-header-cluster" style={{ marginBottom: '10px' }}>
-                  <h3 className="card-title-main" style={{ fontSize: '15px' }}>Score trend</h3>
+                <div className="card-header-cluster" style={{ marginBottom: '6px' }}>
+                  <h3 className="card-title-main" style={{ fontSize: '13px' }}>Score trend</h3>
                 </div>
 
-                {/* Clean SVG Trend Line (Values: 65% -> 100% -> 88% -> 95% -> 99%) */}
                 <div className="trend-chart-container">
-                  <svg className="trend-svg" viewBox="0 0 360 100" preserveAspectRatio="none">
+                  <svg className="trend-svg" viewBox="0 0 360 85" preserveAspectRatio="none">
                     <defs>
-                      <linearGradient id="coralGradient" x1="0" y1="0" x2="0" y2="1">
+                      <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#ff5733" stopOpacity="0.25" />
                         <stop offset="100%" stopColor="#ff5733" stopOpacity="0.0" />
                       </linearGradient>
                     </defs>
 
-                    {/* Gradient Fill under line */}
-                    <polygon
-                      points="10,65 90,15 170,35 250,22 330,12 330,95 10,95"
-                      fill="url(#coralGradient)"
-                    />
+                    <polygon points="10,55 90,12 170,30 250,18 330,10 330,80 10,80" fill="url(#coralGrad)" />
+                    <polyline points="10,55 90,12 170,30 250,18 330,10" fill="none" stroke="#ff5733" strokeWidth="2" strokeLinecap="round" />
 
-                    {/* Coral Line */}
-                    <polyline
-                      points="10,65 90,15 170,35 250,22 330,12"
-                      fill="none"
-                      stroke="#ff5733"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
+                    <circle cx="10" cy="55" r="3" fill="#ffffff" stroke="#ff5733" strokeWidth="1.5" />
+                    <text x="10" y="47" fill="#ffffff" fontSize="8.5" fontFamily="var(--font-mono)" textAnchor="middle">65%</text>
 
-                    {/* Data Points */}
-                    <circle cx="10" cy="65" r="3.5" fill="#ffffff" stroke="#ff5733" strokeWidth="2" />
-                    <text x="10" y="55" fill="#ffffff" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">65%</text>
+                    <circle cx="90" cy="12" r="3" fill="#ffffff" stroke="#ff5733" strokeWidth="1.5" />
+                    <text x="90" y="6" fill="#ffffff" fontSize="8.5" fontFamily="var(--font-mono)" textAnchor="middle">100%</text>
 
-                    <circle cx="90" cy="15" r="3.5" fill="#ffffff" stroke="#ff5733" strokeWidth="2" />
-                    <text x="90" y="8" fill="#ffffff" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">100%</text>
+                    <circle cx="170" cy="30" r="3" fill="#ffffff" stroke="#ff5733" strokeWidth="1.5" />
+                    <text x="170" y="24" fill="#ffffff" fontSize="8.5" fontFamily="var(--font-mono)" textAnchor="middle">88%</text>
 
-                    <circle cx="170" cy="35" r="3.5" fill="#ffffff" stroke="#ff5733" strokeWidth="2" />
-                    <text x="170" y="27" fill="#ffffff" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">88%</text>
+                    <circle cx="250" cy="18" r="3" fill="#ffffff" stroke="#ff5733" strokeWidth="1.5" />
+                    <text x="250" y="12" fill="#ffffff" fontSize="8.5" fontFamily="var(--font-mono)" textAnchor="middle">95%</text>
 
-                    <circle cx="250" cy="22" r="3.5" fill="#ffffff" stroke="#ff5733" strokeWidth="2" />
-                    <text x="250" y="14" fill="#ffffff" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">95%</text>
-
-                    <circle cx="330" cy="12" r="3.5" fill="#ffffff" stroke="#ff5733" strokeWidth="2" />
-                    <text x="330" y="6" fill="#ffffff" fontSize="9" fontFamily="var(--font-mono)" textAnchor="middle">99%</text>
+                    <circle cx="330" cy="10" r="3" fill="#ffffff" stroke="#ff5733" strokeWidth="1.5" />
+                    <text x="330" y="5" fill="#ffffff" fontSize="8.5" fontFamily="var(--font-mono)" textAnchor="middle">99%</text>
                   </svg>
 
                   <div className="trend-x-axis">
@@ -778,29 +735,24 @@ export default function App() {
                 </div>
               </div>
 
-              {/* BOTTOM RIGHT: DRIFT METRICS CARD (Matches Image 2 bottom-right) */}
+              {/* Drift & Decomposition Card */}
               <div className="clean-dark-card">
-                <h3 className="card-title-main" style={{ fontSize: '15px', marginBottom: '12px' }}>
+                <h3 className="card-title-main" style={{ fontSize: '13px', marginBottom: '8px' }}>
                   Drift since previous scan
                 </h3>
 
-                {/* Compare Selectors */}
                 <div className="drift-controls-row">
                   <span>Compare</span>
                   <select className="drift-select" defaultValue="a">
-                    <option value="a">Demo · CPU · 16 Nov 15:14 · 88%</option>
-                    <option value="b">Baseline · 16 Nov 15:10 · 65%</option>
+                    <option value="a">Demo · CPU · 88%</option>
+                    <option value="b">Baseline · 65%</option>
                   </select>
-                </div>
-
-                <div className="drift-controls-row">
                   <span>with</span>
                   <select className="drift-select" defaultValue="c">
-                    <option value="c">Demo · Ensemble · 16 Nov 15:27 · 95%</option>
+                    <option value="c">Demo · Ensemble · 95%</option>
                   </select>
                 </div>
 
-                {/* Big Metric Numbers */}
                 <div className="drift-numbers-grid">
                   <div className="drift-stat-box">
                     <span className="drift-big-num">0</span>
@@ -818,76 +770,63 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Expandable Accordion Items */}
                 <div className="drift-accordion-list">
-                  <div
-                    className="drift-accordion-item"
-                    onClick={() => setExpandedSection(expandedSection === 'new' ? null : 'new')}
-                  >
+                  <div className="drift-accordion-item" onClick={() => setExpandedSection(expandedSection === 'new' ? null : 'new')}>
                     <span>▸ New (0)</span>
-                    <span style={{ fontSize: '11px', color: '#687199' }}>0 anomalies added</span>
+                    <span style={{ fontSize: '10px', color: '#64748b' }}>0 added</span>
                   </div>
 
-                  <div
-                    className="drift-accordion-item"
-                    onClick={() => setExpandedSection(expandedSection === 'resolved' ? null : 'resolved')}
-                  >
+                  <div className="drift-accordion-item" onClick={() => setExpandedSection(expandedSection === 'resolved' ? null : 'resolved')}>
                     <span>▾ Resolved (6)</span>
-                    <span style={{ fontSize: '11px', color: '#10b981' }}>6 benchmarks verified</span>
+                    <span style={{ fontSize: '10px', color: '#10b981' }}>6 verified</span>
                   </div>
 
                   {expandedSection === 'resolved' && (
-                    <div style={{ padding: '8px 12px', fontSize: '11px', color: '#8b95be', background: '#14172a', borderRadius: '6px' }}>
-                      • Visual Stream (EfficientNet-B0 + 2D FFT): 96.4% confidence<br />
-                      • Acoustic Stream (Log-Mel CNN + Wav2Vec2): 96.6% ROC-AUC<br />
-                      • Temporal BiLSTM (16 Frames): 0.50 Calibrated Threshold
+                    <div style={{ padding: '6px 10px', fontSize: '10px', color: '#94a3b8', background: '#101221', borderRadius: '6px' }}>
+                      • Visual 2D FFT: 96.4% confidence<br />
+                      • Acoustic Log-Mel: 96.6% ROC-AUC<br />
+                      • Temporal BiLSTM: 0.50 Threshold
                     </div>
                   )}
 
-                  <div
-                    className="drift-accordion-item"
-                    onClick={() => setExpandedSection(expandedSection === 'changed' ? null : 'changed')}
-                  >
+                  <div className="drift-accordion-item" onClick={() => setExpandedSection(expandedSection === 'changed' ? null : 'changed')}>
                     <span>▸ Changed (0)</span>
-                    <span style={{ fontSize: '11px', color: '#687199' }}>Zero drift</span>
+                    <span style={{ fontSize: '10px', color: '#64748b' }}>Zero drift</span>
                   </div>
                 </div>
+              </div>
+
+              {/* Compact 3D Widget Card */}
+              <div className="clean-dark-card" style={{ padding: '12px' }}>
+                <Clean3DVisualizer isProcessing={isPredicting} height="150px" />
               </div>
             </div>
           </div>
         )}
 
         {/* =====================================================================
-            VIEW 3: FORENSIC EVIDENCE & 3D VISUALIZER
+            VIEW 3: EVIDENCE & 3D (Deep-dive Visuals)
             ===================================================================== */}
         {activeTab === 'visuals' && (
           <div>
-            {/* 3D Telemetry Arc Card */}
             <div className="clean-dark-card">
               <div className="card-header-cluster">
                 <div>
                   <h2 className="card-title-main">Architectural 3D Forensic Ring</h2>
-                  <p className="card-subtitle-main">Interactive real-time visualization of multi-modal feature extraction</p>
+                  <p className="card-subtitle-main">Interactive multi-modal feature telemetry</p>
                 </div>
                 <span className="badge-finding authentic">CORE LIVE</span>
               </div>
-
-              <Clean3DVisualizer isProcessing={isPredicting} height="280px" />
+              <Clean3DVisualizer isProcessing={isPredicting} height="260px" />
             </div>
 
-            {/* Modality Deep-Dive Visualizer */}
             <div className="clean-dark-card">
               <div className="card-header-cluster">
                 <div>
-                  <h2 className="card-title-main">
-                    {activeModality === 'audio' && 'Acoustic Forensic Analysis & 3D Spectrogram'}
-                    {activeModality === 'image' && 'Spatial Grad-CAM Heatmap & 2D FFT Frequency Plot'}
-                    {activeModality === 'video' && 'Temporal Frame Sequence & Biological Blink Telemetry'}
-                    {activeModality === 'fusion' && 'Multimodal Stream Weighting & Cross-Modal Distribution'}
-                  </h2>
-                  <p className="card-subtitle-main">Deep neural layer activations and frequency decomposition</p>
+                  <h2 className="card-title-main">Forensic Evidence Deck</h2>
+                  <p className="card-subtitle-main">Deep neural layer activations & frequency decomposition</p>
                 </div>
-                <span className="badge-finding medium">Evidence Deck</span>
+                <span className="badge-finding medium">EVIDENCE</span>
               </div>
 
               {result ? (
@@ -906,19 +845,12 @@ export default function App() {
                   )}
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', padding: '40px 20px', color: '#8b95be' }}>
-                  <HelpCircle size={36} style={{ margin: '0 auto 10px', color: '#687199' }} />
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#f3f5fc' }}>No Active Evidence Rendered</div>
-                  <div style={{ fontSize: '12px', marginTop: '4px' }}>
-                    Switch to <strong>FINDINGS</strong>, select a media sample, and click <strong>RUN SCAN</strong> to inspect.
+                <div style={{ textAlign: 'center', padding: '30px 10px', color: '#64748b' }}>
+                  <HelpCircle size={30} style={{ margin: '0 auto 8px', color: '#475569' }} />
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#f8fafc' }}>No Evidence Rendered</div>
+                  <div style={{ fontSize: '11px', marginTop: '2px' }}>
+                    Select a sample in <strong>FINDINGS</strong> and click <strong>RUN SCAN</strong>.
                   </div>
-                  <button
-                    className="btn-pill-action"
-                    style={{ marginTop: '16px' }}
-                    onClick={() => setActiveTab('findings')}
-                  >
-                    Go to Findings
-                  </button>
                 </div>
               )}
             </div>
@@ -926,56 +858,56 @@ export default function App() {
         )}
 
         {/* =====================================================================
-            VIEW 4: SYSTEM MODELS & SCIENTIFIC REFERENCE
+            VIEW 4: MODELS (Minimal Architecture Cards)
             ===================================================================== */}
         {activeTab === 'models' && (
           <div className="clean-dark-card">
             <div className="card-header-cluster">
               <div>
-                <h2 className="card-title-main">System Architecture & Model Registry</h2>
-                <p className="card-subtitle-main">Mathematical foundations and neural networks running on local CPU</p>
+                <h2 className="card-title-main">Neural Architecture Registry</h2>
+                <p className="card-subtitle-main">CPU-optimized multimodal deepfake detection models</p>
               </div>
-              <span className="badge-finding authentic">5 Active Models</span>
+              <span className="badge-finding authentic">5 ACTIVE</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div className="finding-item-box">
                 <div className="finding-header-row">
                   <span className="badge-finding authentic">VISUAL</span>
-                  <span className="finding-title-text">Dual-Domain Spatial & Frequency (2D FFT)</span>
+                  <span className="finding-title-text">EfficientNet-B0 + 2D FFT</span>
                 </div>
                 <p className="finding-desc-text">
-                  Combines EfficientNet-B0 spatial feature extraction with 2D Fast Fourier Transform azimuthal radial decay. Exposes high-frequency latent voids characteristic of generative diffusion (Midjourney, Flux).
+                  Exposes high-frequency latent voids and azimuthal spectral decay typical of diffusion generators.
                 </p>
               </div>
 
               <div className="finding-item-box">
                 <div className="finding-header-row">
                   <span className="badge-finding authentic">ACOUSTIC</span>
-                  <span className="finding-title-text">Acoustic Foundation Hybrid (Wav2Vec2)</span>
+                  <span className="finding-title-text">Log-Mel CNN + Wav2Vec 2.0</span>
                 </div>
                 <p className="finding-desc-text">
-                  Ensemble of 64-band Log-Mel CNN and 94.3M parameter Wav2Vec 2.0 foundation model trained on ASVspoof 2019 LA dataset. Detects speech vocoders and AI voice cloning (ElevenLabs) in &lt;25ms.
+                  Dual-stream speech ensemble detecting neural vocoders (ElevenLabs) and voice cloning in &lt;25ms.
                 </p>
               </div>
 
               <div className="finding-item-box">
                 <div className="finding-header-row">
                   <span className="badge-finding authentic">TEMPORAL</span>
-                  <span className="finding-title-text">16-Frame BiLSTM & Eye-Blink Telemetry</span>
+                  <span className="finding-title-text">16-Frame BiLSTM & Eye-Blink</span>
                 </div>
                 <p className="finding-desc-text">
-                  Recurrent temporal analysis tracking inter-frame boundary motion jitter combined with 468-point MediaPipe facial mesh. Measures Eye Aspect Ratio (EAR) to detect biological absence of spontaneous human blinking.
+                  Tracks motion jitter across frames and measures Eye Aspect Ratio (EAR) for biological blink rhythm.
                 </p>
               </div>
 
               <div className="finding-item-box">
                 <div className="finding-header-row">
                   <span className="badge-finding medium">FUSION</span>
-                  <span className="finding-title-text">Calibrated Late Fusion Engine</span>
+                  <span className="finding-title-text">Calibrated Late Fusion</span>
                 </div>
                 <p className="finding-desc-text">
-                  Synthesizes unimodal confidence signals with dynamic weighting (35% Visual, 35% Temporal, 30% Audio). Compensates dynamically for silent videos and enforces a 44%-56% ethical inconclusive margin.
+                  Combines visual (35%), temporal (35%), and audio (30%) confidence with ethical inconclusive margins.
                 </p>
               </div>
             </div>
@@ -983,28 +915,28 @@ export default function App() {
         )}
 
         {/* =====================================================================
-            VIEW 5: AUDIT LOG & CHAIN OF CUSTODY
+            VIEW 5: AUDIT LOG (Receipts)
             ===================================================================== */}
         {activeTab === 'audit' && (
           <div className="clean-dark-card">
             <div className="card-header-cluster">
               <div>
-                <h2 className="card-title-main">Cryptographic Chain-of-Custody (Audit Receipts)</h2>
-                <p className="card-subtitle-main">Immutable SHA-256 bitstream logs ensuring forensic admissibility</p>
+                <h2 className="card-title-main">Cryptographic Audit Receipts</h2>
+                <p className="card-subtitle-main">Tamper-evident SHA-256 bitstream logs</p>
               </div>
               <button className="btn-pill-dark" onClick={() => setIsHistoryOpen(true)}>
-                Open Full History Drawer
+                Drawer
               </button>
             </div>
 
             {historyItems.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {historyItems.map((item) => (
                   <div key={item.id} className="finding-item-box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '13px', color: '#ffffff' }}>{item.filename}</div>
-                      <div style={{ fontSize: '11px', color: '#8b95be', fontFamily: 'var(--font-mono)' }}>
-                        {item.timestamp} · {item.modality.toUpperCase()} · SHA-256: {item.sha256.substring(0, 24)}...
+                      <div style={{ fontWeight: 700, fontSize: '12px', color: '#ffffff' }}>{item.filename}</div>
+                      <div style={{ fontSize: '10px', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
+                        {item.timestamp} · {item.modality.toUpperCase()} · SHA-256: {item.sha256.substring(0, 20)}...
                       </div>
                     </div>
                     <span className={`badge-finding ${item.verdict.includes('SPOOF') || item.verdict.includes('FAKE') ? 'critical' : 'authentic'}`}>
@@ -1014,8 +946,8 @@ export default function App() {
                 ))}
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: '30px 10px', color: '#8b95be' }}>
-                No audit receipts yet. Run a scan to generate verified receipts.
+              <div style={{ textAlign: 'center', padding: '24px 10px', color: '#64748b', fontSize: '11px' }}>
+                No receipts generated yet. Run a scan to log verified hashes.
               </div>
             )}
           </div>
@@ -1024,12 +956,8 @@ export default function App() {
 
       {/* Footer */}
       <footer className="dashboard-container app-footer">
-        <div>
-          VeriSight AI · School of Engineering, Chanakya University · Student: Sonali Gupta (CU23BCA0060A)
-        </div>
-        <div>
-          Unified CPU-Only Pipeline · FastAPI + React 19
-        </div>
+        <div>VeriSight AI · School of Engineering, Chanakya University</div>
+        <div>FastAPI + React 19 · CPU Pipeline</div>
       </footer>
 
       {/* History Drawer */}
