@@ -13,11 +13,11 @@
 
 ## Academic Metadata & Authorship
 - **Institution:** Chanakya University, Bengaluru, India
-- **Department:** School of Engineering ? Department of Computer Science & Applications
-- **Program:** Bachelor of Computer Applications (BCA) ? Batch 2023?2027
+- **Department:** School of Engineering Department of Computer Science & Applications
+- **Program:** Bachelor of Computer Applications (BCA) Batch 2023-2027
 - **Author / Student:** Sonali Gupta (Register No: `CU23BCA0060A`)
 - **Project Supervisor:** Dr. Bharath Setturu
-- **Academic Year:** 2026?2027
+- **Academic Year:** 2026-2027
 
 ---
 
