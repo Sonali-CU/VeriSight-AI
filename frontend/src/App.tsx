@@ -169,15 +169,16 @@ export default function App() {
 
   async function loadSample(filename: string, mod: 'image' | 'video' | 'audio' | 'fusion') {
     try {
+      setFile(null);
+      setInspectResult(null);
+      setPredictionData(null);
+      setActiveModality(mod);
       setStatusMessage(`Loading ${filename}...`);
       const res = await fetch(`${API_BASE}/api/v1/samples/${filename}`);
       if (!res.ok) throw new Error(`Fetch failed`);
       const blob = await res.blob();
       const sampleFile = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
-      setActiveModality(mod);
       setFile(sampleFile);
-      setInspectResult(null);
-      setPredictionData(null);
       setStatusMessage(`Loaded: ${filename}`);
       setActiveTab('analyze');
     } catch (err: any) {
@@ -225,8 +226,12 @@ export default function App() {
 
       setPredictionData(data);
       const resObj = data.result;
-      const verdictStr = resObj.verdict || (resObj.prediction === 'fake' ? 'SPOOF-LIKE' : 'REAL-LIKE');
+      const predLower = (resObj.prediction || '').toLowerCase();
+      const verdictStr = resObj.verdict || (predLower === 'fake' ? 'SPOOF-LIKE' : 'REAL-LIKE');
       setStatusMessage(`Result: ${verdictStr}`);
+
+      const realProbItem = resObj.composite_real_probability ?? resObj.real_probability ?? (predLower === 'real' ? 1.0 - (resObj.fake_probability || 0) : 0);
+      const spoofProbItem = resObj.composite_spoof_probability ?? resObj.spoof_probability ?? resObj.fake_probability ?? 0;
 
       const historyItem: AnalysisHistoryItem = {
         id: Math.random().toString(36).substring(2, 9),
@@ -234,8 +239,8 @@ export default function App() {
         filename: file.name,
         modality: activeModality,
         verdict: verdictStr as any,
-        confidence: resObj.confidence || Math.max(resObj.real_probability || 0, resObj.fake_probability || 0),
-        spoofProbability: resObj.spoof_probability ?? resObj.fake_probability ?? 0,
+        confidence: resObj.confidence || Math.max(realProbItem, spoofProbItem),
+        spoofProbability: spoofProbItem,
         sha256: resObj.sha256 || inspectResult?.sha256 || 'SHA256_VERIFIED',
         fileSize: file.size,
         result: resObj
@@ -249,15 +254,16 @@ export default function App() {
   }
 
   const result = predictionData?.result;
+  const predLower = (result?.prediction || '').toLowerCase();
   const currentVerdict = result
-    ? result.verdict || (result.prediction === 'fake' ? 'SPOOF-LIKE' : 'REAL-LIKE')
+    ? result.verdict || (predLower === 'fake' ? 'SPOOF-LIKE' : 'REAL-LIKE')
     : null;
   const isSpoof = currentVerdict?.includes('SPOOF') || currentVerdict?.includes('FAKE');
   const isReal = currentVerdict?.includes('REAL') || currentVerdict?.includes('AUTHENTIC');
   const isInconclusive = currentVerdict?.includes('INCONCLUSIVE');
 
-  const realProb = result?.real_probability ?? (result?.prediction === 'real' ? 1.0 - (result.fake_probability || 0) : 0);
-  const spoofProb = result?.spoof_probability ?? result?.fake_probability ?? 0;
+  const realProb = result?.composite_real_probability ?? result?.real_probability ?? (predLower === 'real' ? 1.0 - (result?.fake_probability || 0) : 0);
+  const spoofProb = result?.composite_spoof_probability ?? result?.spoof_probability ?? result?.fake_probability ?? 0;
   const confidenceVal = result?.confidence ?? Math.max(realProb, spoofProb);
   const sha256Val = result?.sha256 || inspectResult?.sha256 || '';
 
@@ -416,7 +422,7 @@ export default function App() {
                       </div>
                       <span className="modality-card-title">Image Forensics</span>
                     </div>
-                    <span className="badge-micro cyan">94.2% ROC-AUC</span>
+                    <span className="badge-micro cyan">91.8% Val AUC</span>
                   </div>
                   <p className="modality-card-body">
                     Dual-domain spatial boundary analysis pairing EfficientNet-B0 with 2D Fast Fourier Transform azimuthal radial decay to spot latent diffusion artifacts.
@@ -443,10 +449,10 @@ export default function App() {
                       </div>
                       <span className="modality-card-title">Video Forensics</span>
                     </div>
-                    <span className="badge-micro magenta">0.081 EER</span>
+                    <span className="badge-micro magenta">98.4% Test AUC</span>
                   </div>
                   <p className="modality-card-body">
-                    16-frame bidirectional LSTM analyzing temporal boundary jitter alongside 468-point MediaPipe Eye Aspect Ratio (EAR) biological blink rhythm dynamics.
+                    16-frame bidirectional LSTM analyzing temporal boundary jitter, paired with backend 468-point MediaPipe Eye Aspect Ratio (EAR) blink forensic tooling.
                   </p>
                 </div>
                 <div className="modality-metrics-row">
@@ -470,10 +476,10 @@ export default function App() {
                       </div>
                       <span className="modality-card-title">Audio Forensics</span>
                     </div>
-                    <span className="badge-micro violet">93.8% Accuracy</span>
+                    <span className="badge-micro violet">96.6% Dev AUC</span>
                   </div>
                   <p className="modality-card-body">
-                    Hybrid speech pipeline pairing a 64-band Log-Mel CNN with a 94.3M-parameter Wav2Vec 2.0 foundation model to expose neural vocoder phase voids in synthetic voices.
+                    Hybrid speech pipeline pairing a 64-band Log-Mel CNN (91.5% Acc, 9.5% EER) with a 94.3M-parameter Wav2Vec 2.0 foundation encoder to expose vocoder anomalies.
                   </p>
                 </div>
                 <div className="modality-metrics-row">
@@ -497,8 +503,8 @@ export default function App() {
                 <span className="telemetry-value">Image (FFT) · Audio (Wav2Vec2) · Video (BiLSTM) · Late Fusion</span>
               </div>
               <div className="telemetry-item">
-                <span className="telemetry-label">Mean CPU Latency:</span>
-                <span className="telemetry-value">~1.2s per inference</span>
+                <span className="telemetry-label">Active Models:</span>
+                <span className="telemetry-value">{models.filter(m => m.status === 'trained').length || 4} Trained Registry Stages</span>
               </div>
               <div className="telemetry-item">
                 <span className="telemetry-label">Supported:</span>
@@ -546,20 +552,52 @@ export default function App() {
 
                   <button
                     className={`modality-btn ${activeModality === 'video' ? 'active' : ''}`}
-                    onClick={() => { setActiveModality('video'); setFile(null); setPredictionData(null); }}
+                    onClick={() => {
+                      const keepVideo = file && /\.(mp4|mov|avi)$/i.test(file.name);
+                      setActiveModality('video');
+                      if (!keepVideo) setFile(null);
+                      setPredictionData(null);
+                    }}
                   >
                     <FileVideo size={11} />
-                    <span>Video (BiLSTM)</span>
+                    <span>Video ({videoMode === 'temporal' ? 'BiLSTM' : '8-Frame'})</span>
                   </button>
 
                   <button
                     className={`modality-btn ${activeModality === 'fusion' ? 'active' : ''}`}
-                    onClick={() => { setActiveModality('fusion'); setFile(null); setPredictionData(null); }}
+                    onClick={() => {
+                      const keepVideo = file && /\.(mp4|mov|avi)$/i.test(file.name);
+                      setActiveModality('fusion');
+                      if (!keepVideo) setFile(null);
+                      setPredictionData(null);
+                    }}
                   >
                     <Layers size={11} />
                     <span>Late Fusion</span>
                   </button>
                 </div>
+
+                {activeModality === 'video' && (
+                  <div className="flex items-center justify-between mb-2" style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '4px 8px' }}>
+                    <span className="text-xs text-muted">Video Mode:</span>
+                    <div className="view-toggle-pills">
+                      <button
+                        type="button"
+                        className={`pill-btn ${videoMode === 'temporal' ? 'active' : ''}`}
+                        onClick={() => { setVideoMode('temporal'); setPredictionData(null); }}
+                      >
+                        16-Frame BiLSTM
+                      </button>
+                      <button
+                        type="button"
+                        className={`pill-btn ${videoMode === 'frame' ? 'active' : ''}`}
+                        onClick={() => { setVideoMode('frame'); setPredictionData(null); }}
+                      >
+                        8-Frame Spatial Timeline
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* 1-Click Curated Benchmark Kit */}
                 <div style={{ marginBottom: '5px', fontSize: '9.5px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
@@ -1006,7 +1044,7 @@ export default function App() {
                   Combines spatial CNN boundary analysis (EfficientNet-B0) with 2D Fast Fourier Transform azimuthal radial decay. Exposes high-frequency latent voids that generative diffusion models (Midjourney, Flux, Stable Diffusion) cannot replicate due to upsampling filters.
                 </p>
                 <div style={{ marginTop: '8px', fontSize: '9px', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-                  Metric: 94.2% ROC-AUC on CelebA-HQ & Forensics-Bench
+                  FaceForensics++ C23 Split: 91.8% Best Val AUC | 68.8% Held-Out Video Test Acc (0.738 AUC)
                 </div>
               </div>
 
@@ -1017,10 +1055,10 @@ export default function App() {
                   <span>Acoustic Foundation Hybrid (Wav2Vec 2.0)</span>
                 </div>
                 <p className="methodology-pillar-desc">
-                  Dual-stream speech analysis pairing a 64-band Log-Mel CNN (&lt;25ms) with a 94.3M parameter Wav2Vec 2.0 foundation model. Spots neural vocoder phase voids, harmonic formants, and spectral discontinuities typical of ElevenLabs and HiFi-GAN synthetic voices.
+                  Dual-stream speech analysis pairing a 64-band Log-Mel CNN (~75K params) with a 94.3M parameter Wav2Vec 2.0 foundation encoder computing latent frame smoothness telemetry for synthetic speech and neural vocoder screening.
                 </p>
                 <div style={{ marginTop: '8px', fontSize: '9px', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-                  Metric: 93.8% Accuracy on In-The-Wild Deepfake Speech
+                  ASVspoof 2019 LA Dev Subset (400 clips): 91.5% Acc | 96.6% ROC-AUC | 9.5% EER
                 </div>
               </div>
 
@@ -1031,10 +1069,10 @@ export default function App() {
                   <span>Temporal Dynamics & Biological Eye Blinks</span>
                 </div>
                 <p className="methodology-pillar-desc">
-                  16-frame bidirectional LSTM analyzing temporal continuity alongside a 468-point facial mesh measuring Eye Aspect Ratio (EAR). Humans spontaneously blink 15–20 times per minute; generative face swaps exhibit abnormal, irregular, or completely absent blink rhythms.
+                  16-frame bidirectional LSTM over 1280-dim EfficientNet embeddings capturing inter-frame temporal anomalies, complemented by an offline MediaPipe 468-point Eye Aspect Ratio (EAR) & Mouth Aspect Ratio (MAR) behavioral toolkit.
                 </p>
                 <div style={{ marginTop: '8px', fontSize: '9px', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-                  Metric: 0.081 EER on FaceForensics++ Temporal Split
+                  FaceForensics++ 32-Video Test Split: 93.75% Acc | 98.44% ROC-AUC | F1 0.941
                 </div>
               </div>
 

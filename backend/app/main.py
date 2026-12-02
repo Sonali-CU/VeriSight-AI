@@ -330,6 +330,9 @@ async def predict(
             temp_target.write_bytes(contents)
             result = predict_fusion(temp_target)
 
+        if isinstance(result, dict):
+            result.setdefault("sha256", hashlib.sha256(contents).hexdigest())
+
         return {
             "status": "success",
             "filename": Path(file.filename or "upload").name,
@@ -381,6 +384,8 @@ async def predict_temporal(file: UploadFile = File(...)):
 
         target.write_bytes(contents)
         result = predict_temporal_video(target)
+        if isinstance(result, dict):
+            result.setdefault("sha256", hashlib.sha256(contents).hexdigest())
 
         return {
             "status": "success",
