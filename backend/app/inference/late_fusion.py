@@ -17,6 +17,7 @@ from .video_detector import predict_video
 from .temporal_video_detector import predict_temporal_video
 from .audio_detector import predict_audio, get_audio_detector
 from ..forensics.audio_preprocessing import probe_audio, extract_audio
+from ..forensics.explainability import build_fusion_dual_evidence
 
 
 def calibrate_score(score: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
@@ -93,7 +94,7 @@ class MultimodalLateFusionDetector:
         temporal_spoof_prob = temporal_result.get("fake_probability", 0.5)
 
         # 2. Frame-based Visual Detection
-        frame_result = predict_video(video_bytes, video_path.name, max_frames=8)
+        frame_result = predict_video(video_bytes, video_path.name, max_frames=6)
         visual_spoof_prob = frame_result.get("fake_probability", 0.5)
 
         # 3. Audio Extraction & Analysis
@@ -122,12 +123,101 @@ class MultimodalLateFusionDetector:
         composite_spoof, composite_real, effective_weights, verdict = self.fuse_scores(modality_inputs)
         confidence = composite_spoof if verdict == "SPOOF-LIKE" else (composite_real if verdict == "REAL-LIKE" else 0.5)
 
+        # Determine unified semantic category & cross-modal proof reasons
+        v_cat = frame_result.get("classification_category", "INCONCLUSIVE")
+        t_cat = temporal_result.get("classification_category", "INCONCLUSIVE")
+        a_cat = audio_result.get("classification_category") if isinstance(audio_result, dict) else None
+        genai_max = max(float(frame_result.get("genai_probability", 0.0)), float(temporal_result.get("genai_probability", 0.0)))
+
+        if verdict == "SPOOF-LIKE":
+            if (audio_spoof_prob is not None and audio_spoof_prob >= 0.55 and max(visual_spoof_prob, temporal_spoof_prob) < 0.55):
+                category = "AI_GENERATED"
+                why = (
+                    f"Classified as AI-Generated Synthetic Audio-Visual Dub ({composite_spoof * 100:.1f}% risk): "
+                    f"visual frames were plausible, but extracted audio triggered synthetic speech detection at {audio_spoof_prob * 100:.1f}%."
+                )
+            elif v_cat == "AI_GENERATED" or t_cat == "AI_GENERATED" or genai_max >= 0.65:
+                category = "AI_GENERATED"
+                why = (
+                    f"Classified as AI-Generated Multimodal Video ({composite_spoof * 100:.1f}% risk): "
+                    f"generative diffusion signatures averaged {genai_max * 100:.1f}% across video streams."
+                )
+            else:
+                category = "FACIAL_DEEPFAKE"
+                why = (
+                    f"Classified as Manipulated Facial Deepfake ({composite_spoof * 100:.1f}% risk): "
+                    f"Visual CNN ({visual_spoof_prob * 100:.1f}%) and Temporal BiLSTM ({temporal_spoof_prob * 100:.1f}%) flagged facial manipulation."
+                )
+        elif verdict == "REAL-LIKE":
+            category = "AUTHENTIC_REAL"
+            audio_part = (
+                f", and Audio hybrid ({(1.0 - audio_spoof_prob) * 100:.1f}% real)"
+                if audio_spoof_prob is not None
+                else " (silent video track)"
+            )
+            why = (
+                f"Classified as Authentic Human Video ({composite_real * 100:.1f}% confidence): "
+                f"Visual ({(1.0 - visual_spoof_prob) * 100:.1f}% real), Temporal BiLSTM ({(1.0 - temporal_spoof_prob) * 100:.1f}% real){audio_part} aligned cleanly."
+            )
+        else:
+            category = "INCONCLUSIVE"
+            why = "Cross-modal composite score fell inside the ethical [44%–56%] safety margin; manual examiner inspection required."
+
+        forensic_reasons = [
+            {
+                "signal": f"Visual Frame Stream ({round(effective_weights.get('visual', 0.35) * 100)}% wt)",
+                "value": f"{visual_spoof_prob * 100:.1f}% spoof",
+                "status": "anomaly" if visual_spoof_prob >= 0.54 else ("borderline" if visual_spoof_prob > 0.45 else "normal"),
+                "detail": frame_result.get("why_classified", f"8-frame ensemble averaged {visual_spoof_prob * 100:.1f}% spoof probability."),
+            },
+            {
+                "signal": f"Temporal BiLSTM Stream ({round(effective_weights.get('temporal', 0.35) * 100)}% wt)",
+                "value": f"{temporal_spoof_prob * 100:.1f}% spoof",
+                "status": "anomaly" if temporal_spoof_prob >= 0.54 else ("borderline" if temporal_spoof_prob > 0.45 else "normal"),
+                "detail": temporal_result.get("why_classified", f"16-frame BiLSTM sequence scored {temporal_spoof_prob * 100:.1f}% deepfake probability."),
+            },
+            {
+                "signal": (
+                    f"Acoustic Hybrid Stream ({round(effective_weights.get('audio', 0.0) * 100)}% wt)"
+                    if audio_spoof_prob is not None
+                    else "Acoustic Stream (Silent Video)"
+                ),
+                "value": f"{audio_spoof_prob * 100:.1f}% spoof" if audio_spoof_prob is not None else "No Audio Track",
+                "status": (
+                    "anomaly" if (audio_spoof_prob is not None and audio_spoof_prob >= 0.50)
+                    else ("normal" if audio_spoof_prob is not None else "borderline")
+                ),
+                "detail": (
+                    audio_result.get("why_classified", f"Audio Log-Mel + Wav2Vec2 scored {audio_spoof_prob * 100:.1f}% spoof.")
+                    if audio_spoof_prob is not None and isinstance(audio_result, dict)
+                    else "Video file contains no audio track; visual and temporal weights renormalized dynamically."
+                ),
+            },
+        ]
+
+        dual = build_fusion_dual_evidence(
+            category=category,
+            composite_real=composite_real,
+            composite_spoof=composite_spoof,
+            visual_spoof=visual_spoof_prob,
+            temporal_spoof=temporal_spoof_prob,
+            audio_spoof=audio_spoof_prob,
+            weights=effective_weights,
+            visual_why=frame_result.get("why_classified", ""),
+            temporal_why=temporal_result.get("why_classified", ""),
+            audio_why=audio_result.get("why_classified") if isinstance(audio_result, dict) else None,
+        )
+
         return {
             "verdict": verdict,
+            "classification_category": category,
             "composite_spoof_probability": round(composite_spoof, 5),
             "composite_real_probability": round(composite_real, 5),
             "confidence": round(confidence, 5),
             "sha256": sha256_hash,
+            "why_classified": why,
+            "forensic_reasons": forensic_reasons,
+            **dual,
             "effective_weights": effective_weights,
             "modality_scores": {
                 "visual_frame": round(visual_spoof_prob, 5),

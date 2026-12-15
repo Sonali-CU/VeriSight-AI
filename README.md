@@ -1,131 +1,155 @@
-# VeriSight AI: An Explainable Multimodal Deepfake Detection System for Digital Forensics and Cybersecurity
+# VeriSight AI — Explainable Multimodal Deepfake & Generative AI Forensics
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.15+-EE4C2C.svg?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org)
+[![PyTorch](https://img.shields.io/badge/PyTorch-CPU_Ready-EE4C2C.svg?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org)
 [![React 19](https://img.shields.io/badge/React-19.3-61DAFB.svg?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-WebGL_3D-black.svg?style=for-the-badge&logo=three.js&logoColor=white)](https://threejs.org)
-[![Vite](https://img.shields.io/badge/Vite-8.3-646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Academic Project](https://img.shields.io/badge/Chanakya_University-BCA_Capstone_2026-0284C7.svg?style=for-the-badge)](https://chanakyauniversity.edu.in)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](docs/VeriSight_AI_Project_Report.md)
+[![Docker](https://img.shields.io/badge/Docker-HF_Spaces_Ready-2496ED.svg?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
+[![Pytest](https://img.shields.io/badge/Tests-21%2F21_Passing-10B981.svg?style=for-the-badge)](backend/tests)
+[![Chanakya University](https://img.shields.io/badge/Chanakya_University-BCA_Capstone_2026-0284C7.svg?style=for-the-badge)](docs/VeriSight_AI_Project_Report_40Pages.docx)
 
 ---
 
-## Academic Metadata & Authorship
-- **Institution:** Chanakya University, Bengaluru, India
-- **Department:** School of Engineering — Department of Computer Science & Applications
+## Academic Authorship & Supervision
+- **Institution:** Chanakya University, Bengaluru, India — School of Engineering (Computer Science & Applications)
 - **Program:** Bachelor of Computer Applications (BCA) — Batch 2023–2027
-- **Author / Student:** Sonali Gupta (Register No: `CU23BCA0060A`)
+- **Student Investigator:** Sonali Gupta (`CU23BCA0060A`)
 - **Project Supervisor:** Dr. Bharath Setturu
-- **Academic Year:** 2026–2027
 
 ---
 
 ## Executive Overview
-**VeriSight AI** is a digital forensic inspection platform engineered to detect facial, temporal, and acoustic deepfake manipulations alongside generative AI synthesis on local hardware. Combining convolutional vision backbones, recurrent sequence analysis, speech forensics, explainable XAI overlays, and SHA-256 chain-of-custody receipts, VeriSight AI integrates **four synchronized forensic capabilities**:
 
-1. **Dual-Domain Visual CNN (`EfficientNet-B0` + 2D FFT):** Evaluates spatial facial artifacts paired with Layer-4 **Grad-CAM** attention heatmaps and centered 2D Fast Fourier Transform frequency telemetry.
-2. **Temporal Video Sequence (`16-Frame BiLSTM`) & Behavioral Forensics:** Processes 16 consecutive frames over EfficientNet embeddings using a Bidirectional LSTM (`TemporalLSTM`), alongside an offline **MediaPipe** 468-landmark Eye Aspect Ratio (EAR blink hysteresis) and Mouth Aspect Ratio (MAR) behavioral analysis toolkit (`backend/app/forensics/`).
-3. **Hybrid Acoustic Forensics (`AudioSpoofCNN` + `Wav2Vec 2.0`):** Combines a custom CPU-trained 64-band Log-Mel CNN (~75K params, trained on **ASVspoof 2019 Logical Access**) with frozen self-supervised `WAV2VEC2_BASE` representations and vocoder frame-smoothness telemetry.
-4. **Calibrated Dynamic Late Fusion & Cryptographic Custody:** Synthesizes visual (`35%`), temporal (`35%`), and acoustic (`30%`) streams with automatic `ffprobe` silent-video re-normalization (`50% / 50%`), an ethical `INCONCLUSIVE` buffer (`[0.44, 0.56]`), and immediate SHA-256 digest generation.
+**VeriSight AI** is a privacy-first, CPU-deployable multimodal forensic workbench that inspects **Images**, **Voice/Audio**, **Video Sequences**, and **Combined Audio-Visual Fusion** clips for both traditional facial manipulations and modern generative AI synthesis (`Midjourney`, `SDXL`, `FLUX`, `GPT-Image`, neural speech vocoders).
 
----
-
-## Interactive 3D Cybersecurity Forensic Interface
-
-Engineered for **15.6-inch Full HD (1920x1080) WVA laptop displays** using **React 19 + Three.js / React Three Fiber** and served directly alongside the FastAPI backend:
-
-### 1. Command Dashboard & Interactive 3D Holographic Globe
-Orbitable Three.js global sensor network with lat/long orbital rings, scanning pulse animation, WebGL radar fallback, biometric eye branding, and 1-click modality cards:
-![VeriSight AI Dashboard and 3D Globe](docs/screenshots/01_dashboard_globe.png)
-
-### 2. Visual Forensics: Grad-CAM Attention & 2D FFT Spectral Screening
-Side-by-side and interactive alpha-overlay Grad-CAM maps pinpointing discriminative facial regions on real and synthetic images:
-![Image Forensics Grad-CAM](docs/screenshots/02_analyze_image_real_gradcam.png)
-
-### 3. Acoustic Forensics: 2D Log-Mel Heatmap, 3D Topography & Wav2Vec 2.0 Hybrid
-Inspect time-frequency Mel bands in interactive 2D/3D views alongside Log-Mel CNN, Wav2Vec 2.0 smoothness telemetry, RMS energy, ZCR, and spectral centroid metrics:
-![Audio Forensics 2D Spectrogram](docs/screenshots/04_analyze_audio_spoof_spectrogram.png)
-![Audio Forensics 3D Topography](docs/screenshots/05_analyze_audio_real_3d_spectrogram.png)
-
-### 4. Multimodal Late Fusion & Cryptographic SHA-256 Audit Certificates
-Frame timeline distributions, dynamic weighted convergence across visual/temporal/audio streams, and tamper-evident JSON audit certificate export:
-![Multimodal Late Fusion View](docs/screenshots/07_analyze_multimodal_fusion.png)
-![Forensic Reports Audit Log](docs/screenshots/08_forensic_reports_audit.png)
+Instead of printing an unexplainable black-box percentage, VeriSight's **Dual-Evidence Engine** evaluates and displays:
+1. **Technical Proof Supporting Authenticity (Left / Emerald Card):** `1/f` radial camera diffraction slopes, optical shot-noise kurtosis, organic glottal bandwidth (`>4 kHz`), and lighting continuity coherence.
+2. **Technical Proof Indicating Fake / AI Synthesis (Right / Magenta Card):** `2D Hann-FFT` spectral energy excess (`>0.72`), generative diffusion probabilities, Log-Mel vocoder nulls, Wav2Vec 2.0 smoothness anomalies, and sequential facial boundary flicker.
+3. **Plain-English Conclusion Box:** Connects measured metrics directly to an everyday human verdict across 4 calibrated categories (`AUTHENTIC_REAL`, `FACIAL_DEEPFAKE`, `AI_GENERATED`, or `INCONCLUSIVE` inside `[0.44, 0.56]`).
+4. **Clean Multi-Tab Workbench:** Separate dedicated tabs (`Overview`, `Image`, `Audio`, `Video`, `Fusion`, `10v10 Eval`, `How It Works`) with full-width proof panels, model-agnostic controls, and dynamic backend explanations via `GET /api/v1/system/overview`.
 
 ---
 
-## Empirical Benchmark Results (Verified, Zero Fabrication)
+## Software Development Life Cycle (SDLC)
 
-All reported metrics reflect genuine saved training checkpoints and held-out evaluations under **source-disjoint partitioning** (zero actor or speaker identity overlap across splits):
-
-| Modality / Pipeline | Evaluation Benchmark Split | Accuracy | ROC-AUC | Equal Error Rate (EER) | Additional Verified Metrics |
-|---|---|:---:|:---:|:---:|---|
-| **Visual: EfficientNet-B0 (Val)** | FaceForensics++ C23 Val (`n = 28` videos) | **82.14%** | **91.84%** | — | Best source-disjoint validation checkpoint |
-| **Visual: EfficientNet-B0 (Test)** | FaceForensics++ C23 Test (`n = 32` videos) | **68.75%** | **73.83%** | — | Fake Precision: **87.50%** · Recall: **43.75%** · F1: **58.33%** |
-| **Temporal: 16-Frame BiLSTM** | FaceForensics++ C23 Test (`n = 32` videos) | **93.75%** | **98.44%** | — | Fake Precision: **88.89%** · Recall: **100.0%** · F1: **94.12%** |
-| **Audio: AudioSpoofCNN** | ASVspoof 2019 LA Dev (`n = 400` clips) | **91.50%** | **96.60%** | **9.5%** | PR-AUC: **97.18%** · Spoof F1: **90.86%** · Threshold: `0.963` |
-| **Backend Automated Suite** | `pytest backend/tests` (`11` test cases) | **11 / 11** | — | — | Executed cleanly on CPU (`16.63s`) |
-
----
-
-## Forensic Evaluation Charts & Acoustic Comparisons
-
-![VeriSight Empirical Benchmarks and Spectrograms](docs/figures/empirical_benchmarks_overview.png)
-
----
-
-## System Architecture & Data Flow
-
-![VeriSight AI End-to-End Architecture](docs/figures/system_architecture_diagram.png)
+![VeriSight AI Agile-Iterative SDLC Diagram](docs/figures/fig_sdlc_lifecycle.png)
 
 ```mermaid
-flowchart TD
-    A[Ingested Media: Image / Video / Audio] --> B[Pre-Flight Validation & SHA-256 Digest]
-    B --> C{Modality & Mode Router}
-
-    C -->|Image Stream| D[EfficientNet-B0 Spatial CNN + 2D FFT Spectral Analyzer]
-    D --> E[Layer-4 Grad-CAM Heatmap Overlay]
-
-    C -->|Video Temporal| F[16-Frame Center Sequence -> EfficientNet 1280-d -> BiLSTM]
-    C -->|Video Spatial| G[8-Frame Uniform Sampler -> Per-Frame Risk Timeline]
-    C -->|Offline Forensics| H[MediaPipe 468-pt EAR Blink & MAR Behavioral Scripts]
-
-    C -->|Audio Stream| I[16 kHz Mono / 2.0s Window -> 64-Band Log-Mel + Wav2Vec 2.0 Base]
-
-    E --> J[Calibrated Dynamic Late Fusion: 35% Visual / 35% Temporal / 30% Audio]
-    F --> J
-    I --> J
-
-    J --> K{Decision Boundary Logic}
-    K -->|Spoof >= 0.56| L[SPOOF-LIKE / HIGH RISK]
-    K -->|Spoof <= 0.44| M[REAL-LIKE / AUTHENTIC]
-    K -->|0.44 - 0.56| N[INCONCLUSIVE / HUMAN REVIEW REQUIRED]
-
-    L --> O[JSON Audit Certificate & Interactive 3D Evidence Lab]
-    M --> O
-    N --> O
+flowchart LR
+    P1["Phase 1: Requirements &<br/>Threat Modeling"] --> P2["Phase 2: Source-Disjoint<br/>Data & Ethical Governance"]
+    P2 --> P3["Phase 3: Multi-Domain<br/>Neural & Physics Modeling"]
+    P3 --> P4["Phase 4: Dual-Proof API &<br/>Multi-Tab React UI Build"]
+    P4 --> P5["Phase 5: 80-Clip Held-Out<br/>& 21/21 Pytest Verification"]
+    P5 --> P6["Phase 6: Docker Packaging,<br/>Docs & Cloud Deployment"]
+    P5 -.->|"Compression & Threshold Calibration"| P2
+    P5 -.->|"Guardrail & UI Feedback"| P3
 ```
 
 ---
 
-## REST API Specification
+## End-to-End Runtime Workflow & System Architecture
 
-FastAPI serves both REST API endpoints and OpenAPI Swagger documentation at `http://127.0.0.1:8000/docs`:
+![VeriSight AI End-to-End Runtime Workflow](docs/figures/fig_runtime_workflow.png)
 
-| Method | Endpoint | Description | Key Response Fields |
-|---|---|---|---|
-| `GET` | `/health` | System & checkpoint health check | `status`, `service`, `model_status`, `active_modalities` |
-| `GET` | `/api/v1/status` | Gateway & documentation status | Version, frontend URL, Swagger UI & health URLs |
-| `GET` | `/api/v1/models` | Registered model inventory | Modality, trained status, architecture, `weights_path` |
-| `GET` | `/api/v1/audio/metrics` | Empirical ASVspoof 2019 LA evaluation metrics | Accuracy, ROC-AUC, EER, confusion matrix, epoch history, limitations |
-| `POST` | `/api/v1/inspect` | Pre-flight integrity inspection (no prediction) | File size, format headers, immediate 64-char SHA-256 checksum |
-| `POST` | `/api/v1/predict/image` | Image inspection (`JPG`, `PNG`, `WEBP`) | Verdict, probabilities, 2D FFT spectral telemetry, Grad-CAM base64, SHA-256 |
-| `POST` | `/api/v1/predict/audio` | Audio deepfake hybrid (`WAV`, `MP3`, `FLAC`, `M4A`, `OGG`) | Ensemble verdict, CNN + Wav2Vec2 breakdown, vocoder telemetry, 32x50 Mel grid |
-| `POST` | `/api/v1/predict/video` | 8-frame uniform spatial aggregator (`MP4`, `MOV`, `AVI`) | Per-frame `frame_results` risk array, average probabilities, SHA-256 |
-| `POST` | `/api/v1/predict/video/temporal` | 16-frame Temporal BiLSTM classifier | Sequence prediction (`REAL`/`FAKE`), confidence, SHA-256 |
-| `POST` | `/api/v1/predict/fusion` | Multimodal video late fusion engine | Composite verdict, dynamic weights (`ffprobe` audio check), sub-analyses |
-| `GET` | `/api/v1/samples` | Lists curated evaluation samples in `demo_samples/` | Filename, modality, size in bytes |
+![VeriSight AI 4-Tier System Architecture](docs/figures/fig_v2_system_architecture.png)
+
+```mermaid
+flowchart TD
+    U[Multi-Tab Client: Overview / Image / Audio / Video / Fusion] --> G[FastAPI Gateway + SHA-256 Digest + 200 MB Guard]
+    G -->|Image| I[1.45x Haar Face-ROI -> EfficientNet-B0 + 2570-d GenAI + 2D Hann-FFT + Grad-CAM]
+    G -->|Audio| A[16 kHz Mono -> 45% Log-Mel CNN + 55% Wav2Vec 2.0 + 3D Mel Mesh]
+    G -->|Video| V[16-Frame Sequential cap.grab -> Face-ROI BiLSTM + Keyframe GenAI Probe]
+    G -->|Fusion| F[ffprobe Audio Check -> Dynamic 35% Vis / 35% Temp / 30% Audio or 50/50 Silent]
+
+    I --> D1[Dual Evidence Builder: real_evidence + fake_evidence]
+    A --> D1
+    V --> D1
+    F --> D1
+
+    D1 --> B{Score Boundary Guard}
+    B -->|"<= 0.44"| R[AUTHENTIC_REAL]
+    B -->|"0.44 - 0.56"| M[INCONCLUSIVE / Human Review]
+    B -->|">= 0.56"| S[FACIAL_DEEPFAKE / AI_GENERATED]
+
+    R --> OUT[Plain-English Conclusion + Full-Width Forensics + JSON SHA-256 Audit Receipt]
+    M --> OUT
+    S --> OUT
+```
+
+---
+
+## Multi-Tab Forensic Web Interface Captures
+
+### 1. Overview Tab — 3D Threat Sensor Matrix & Platform Pillars
+Dedicated navigation tabs (`Overview`, `Image`, `Audio`, `Video`, `Fusion`, `10v10 Eval`, `How It Works`) with an orbitable Three.js global sensor network and clean entry points:
+![Multi-Tab Overview Interface](docs/screenshots/v24_overview.png)
+
+### 2. Image Lab — Dual Technical Proof, Plain-English Verdict & Grad-CAM (`GenAI Render`)
+Evaluating `07_ChatGPT_AI_Render.png` flags **`AI_GENERATED` (`86.5%` confidence)** via `2D FFT` high-frequency excess (`0.814 > 0.72`), flattened radial decay (`-41.8 dB`), and Grad-CAM spatial saliency spanning the full screen:
+![Image Tab Verdict and Dual Evidence](docs/screenshots/v24_image_banner_proof.png)
+![Image Tab Plain-English Audit and Grad-CAM](docs/screenshots/v24_image_gradcam.png)
+
+### 3. Voice & Audio Lab — Acoustic Hybrid Proof & Interactive 3D Frequency Mesh (`Cloned Voice`)
+Blends `45%` 64-band Log-Mel 2D-CNN with `55%` Wav2Vec 2.0 speech transitions on `03_AI_Synthesized_Spoof_Voice.flac` (**`91.7% AI_GENERATED`**), uncovering neural vocoder cutoffs (`10.1% > 4 kHz`) alongside an interactive 3D Mel surface:
+![Audio Tab Verdict and Dual Signals](docs/screenshots/v24_audio_banner_proof.png)
+![Audio Tab Plain-English Explanation and 3D Topography](docs/screenshots/v24_audio_3d_proof.png)
+
+### 4. Video Sequence Lab — 16-Frame Temporal Continuity & Keyframe Scan (`Deepfake Swap`)
+Detects `73.9%` temporal boundary drift and `75.8%` keyframe diffusion anomalies despite seamless `0.995` consecutive lighting coherence:
+![Video Tab Dual Temporal Proof and Player](docs/screenshots/v24_video_proof.png)
+
+### 5. Multimodal Fusion Lab — Dynamic 3-Stream Convergence & Chain-of-Custody (`Manipulated AV Clip`)
+Combines Visual (`86.5%` @ `35%`), Temporal (`75.8%` @ `35%`), and Acoustic (`81.4%` @ `30%`) risk -> **`81.2% SPOOF-LIKE`** with instant SHA-256 JSON export:
+![Fusion Tab 3-Stream Synthesis and Audit](docs/screenshots/v24_fusion_proof.png)
+
+### 6. Held-Out 10 Real vs. 10 Fake Benchmark Matrix (`10v10 Eval`)
+Explore all `80` held-out clips across all four modalities and click **Inspect Live** to open any item directly inside its dedicated workbench tab:
+![Held-Out 10v10 Benchmark Matrix](docs/screenshots/v24_eval_matrix.png)
+
+---
+
+## Verified Empirical Benchmark Results (`80` Held-Out Clips + Specialist Cohorts)
+
+All models were trained and evaluated under strict **source-disjoint splits** (zero speaker, identity, or generation-seed overlap).
+
+### Held-Out 10 Real vs. 10 Fake Evaluation Suite (`n = 80`)
+
+| Modality Track | Held-Out Suite | Accuracy | ROC-AUC | TP / TN / FP / FN | Key Observation |
+|---|---|:---:|:---:|:---:|---|
+| **Image** | 10 Real + 10 Fake | **95.0%** | **0.98** | `10 / 9 / 1 / 0` | Catches unseen SDXL, Midjourney v6, FLUX.1-dev & GPT-Image |
+| **Audio** | 10 Real + 10 Fake | **85.0%** | **0.94** | `8 / 9 / 1 / 2` | Generalizes to unseen ASVspoof LA (`A08–A18`) TTS/VC vocoders |
+| **Video Only** | 10 Real + 10 Fake | **60.0%** | **0.71** | `8 / 4 / 6 / 2` | Heavy H.264 video compression triggers FP on real camera clips |
+| **AV Fusion** | 10 Real + 10 Fake | **80.0%** | **0.93** | `8 / 8 / 2 / 2` | **+20.0% accuracy & +0.22 AUC rescue** over Video Only (`FP: 6 -> 2`) |
+
+![Held-Out 10v10 Benchmark Chart](docs/figures/fig_v23_eval_bank_10v10.png)
+![Held-Out 80-Clip Confusion Matrices](docs/figures/fig_doc_confusion_matrices_80.png)
+![Score Separation and Inconclusive Zone](docs/figures/fig_doc_score_separation_80.png)
+
+### Larger Specialist Benchmarks & Quality Verification
+- **Dual-Scale GenAI Vision (`N = 138` strictly unseen test slice):** **0.9682 ROC-AUC** with JPEG `Q85` resilience (`fig_v2_genai_benchmarks.png`).
+- **Hybrid Acoustic Ensemble (`N = 390` unseen ASVspoof LA `A07–A19`):** **0.9819 ROC-AUC · 5.38% EER · 93.33% Accuracy** (`fig_v2_audio_unseen_attacks.png`).
+- **Temporal 16-Frame BiLSTM (`FaceForensics++ C23` held-out test `n = 32`):** **93.75% Accuracy · 0.9844 ROC-AUC**.
+- **Automated Verification Suite (`pytest backend/tests -v`):** **21 / 21 Passing**.
+- **External Benchmark Governance (`nuriachandra/Deepfake-Eval-2024`):** Verified `HTTP 200` metadata + `HTTP 403` awaiting author review under `CC-BY-SA-4.0` eval-only isolation (`dataset_manager/dataset_registry.json`).
+
+![Specialist GenAI Cohort Benchmarks](docs/figures/fig_v2_genai_benchmarks.png)
+![Unseen ASVspoof Audio Ablation](docs/figures/fig_v2_audio_unseen_attacks.png)
+
+---
+
+## REST API Contract (`http://127.0.0.1:8000/docs`)
+
+| Method | Endpoint | Purpose & Key Returned Data |
+|---|---|---|
+| `GET` | `/health` | Engine readiness & loaded modality list |
+| `GET` | `/api/v1/system/overview` | Dynamic plain-language + backend architecture stages, 80-sample summary & DF-Eval-2024 status |
+| `POST` | `/api/v1/inspect` | Pre-flight `SHA-256` checksum and container metadata (zero ML overhead) |
+| `POST` | `/api/v1/predict/image` | Spatial + GenAI + 2D FFT prediction with Grad-CAM & Dual Proof |
+| `POST` | `/api/v1/predict/audio` | `45/55` Log-Mel + Wav2Vec 2.0 prediction with 3D Mel surface & Dual Proof |
+| `POST` | `/api/v1/predict/video/temporal` | 16-frame Face-ROI BiLSTM + keyframe GenAI prediction & Dual Proof |
+| `POST` | `/api/v1/predict/fusion` | Dynamic `35/35/30` (or `50/50` silent) AV Fusion & SHA-256 custody receipt |
+| `GET` | `/api/v1/eval/bank` | Returns curated `80`-item held-out bank manifest & aggregate confusion stats |
+| `POST` | `/api/v1/eval/run-batch` | Live 20-clip evaluation runner per modality (`image`, `audio`, `video`, `fusion`) |
 
 ---
 
@@ -135,116 +159,71 @@ FastAPI serves both REST API endpoints and OpenAPI Swagger documentation at `htt
 VeriSight_AI_v2/
 ├── backend/
 │   ├── app/
-│   │   ├── audio/                      # AudioSpoofCNN, AudioDataset, CPU trainer, Wav2Vec2AudioDetector
-│   │   ├── forensics/                  # MediaPipe 468-pt EAR/MAR behavioral scripts & audio_preprocessing
-│   │   ├── inference/                  # image_detector, video_detector, temporal_video_detector, audio_detector, late_fusion
-│   │   ├── preprocessing/              # FaceCropper (25% margin), AudioMelPreprocessor, batch pipeline
-│   │   ├── config.py                   # Project root, 200 MB upload cap, allowed extensions
-│   │   ├── main.py                     # FastAPI application, REST endpoints & SPA static serving
-│   │   ├── model_registry.py           # Reads configs/model_registry.json
-│   │   └── schemas.py                  # Pydantic v2 response schemas
-│   ├── tests/                          # Automated unit & integration tests (test_api, test_preprocessing, test_wav2vec2 - 11/11 passing)
-│   ├── requirements.txt                # Core FastAPI runtime dependencies
-│   └── requirements-training.txt       # Model training & evaluation packages
-├── configs/
-│   ├── drive_layout.json
-│   └── model_registry.json             # Active checkpoint registry & audio metrics
-├── dataset_manager/                    # Dataset discovery, approval-gated download & split validator
+│   │   ├── audio/                      # AudioSpoofCNN (64-band Log-Mel), Wav2Vec2AudioDetector & trainers
+│   │   ├── forensics/                  # explainability.py, genai_features.py, build/run_eval_bank.py, MediaPipe EAR/MAR
+│   │   ├── inference/                  # image_detector, audio_detector, video_detector, temporal_video_detector, late_fusion
+│   │   ├── config.py                   # Upload dir, 200 MB cap, extension allowlist
+│   │   ├── main.py                     # FastAPI REST endpoints + compiled React static delivery
+│   │   └── schemas.py                  # Pydantic v2 validation schemas
+│   ├── tests/                          # 21 automated pytest integration & unit tests (21/21 passing)
+│   └── requirements.txt                # Core FastAPI server dependencies
+├── configs/                            # Active checkpoint registry (model_registry.json)
+├── dataset_manager/                    # Dataset provenance & gated dataset status (dataset_registry.json)
 ├── docs/
-│   ├── VeriSight_AI_Project_Report.pdf # Full 10-page illustrated academic & technical evaluation report
-│   ├── VeriSight_AI_Project_Report.md  # Markdown version of the project report
-│   ├── VeriSight_AI_Master_Project_Presentation.pptx
-│   ├── figures/                        # System architecture diagram, empirical benchmark overview, ROC & spectrogram plots
-│   └── screenshots/                    # High-resolution captures of live working web UI & Swagger docs
+│   ├── VeriSight_AI_Project_Report_40Pages.docx  # Complete 40-page illustrated capstone report
+│   ├── VeriSight_AI_Presentation.pptx            # 10-slide presentation deck with 1 live demo sample per model
+│   ├── VeriSight_AI_Presentation_Script.md       # Word-for-word 10-minute presentation & demo script
+│   ├── figures/                                  # SDLC, runtime workflow, architecture, confusion & ROC charts
+│   └── screenshots/                              # High-res multi-tab UI captures (v24_*.png)
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── 3d/                     # HolographicGlobe.tsx, Clean3DVisualizer.tsx, SpectrogramVisualizer3D.tsx
-│   │   │   ├── AnalysisHistoryDrawer.tsx
-│   │   │   ├── AudioForensicView.tsx
-│   │   │   ├── ImageForensicView.tsx
-│   │   │   ├── MultimodalFusionView.tsx
-│   │   │   └── VideoForensicView.tsx
-│   │   ├── types/index.ts
-│   │   ├── App.tsx                     # 4-workspace forensic web UI (Dashboard, Analyze Media, Reports, Methodology)
-│   │   └── style.css                   # Responsive 15.6" FHD obsidian-violet stylesheet
-│   ├── package.json                    # React 19, Three.js / R3F, Lucide, TypeScript, Vite
-│   └── vite.config.ts
-├── models/
-│   ├── audio/                          # verisight_audio_cnn_cpu.pth, training history & ASVspoof dev metrics
-│   ├── face_landmarker/                # face_landmarker.task (MediaPipe)
-│   ├── image/                          # verisight_efficientnet_b0_ffpp_source_disjoint.pth
-│   └── video/                          # verisight_temporal_lstm_best.pth
-├── notebooks/                          # Source-disjoint training, preprocessing & cross-dataset evaluation notebooks
-├── generate_presentation.py            # Automated PowerPoint presentation generator
-├── generate_ui_evaluation_report.py    # Headless browser PDF evaluation utility
-├── run_demo.bat                        # Windows 1-click startup script
-├── run_demo.py                         # Unified local launcher + Cloudflare public HTTPS tunnel
-├── run_local_demo.py                   # Offline forensic audit demo script
-├── .gitignore                          # Excludes .venv, node_modules, runtime binaries & large caches
-└── README.md                           # Project overview & documentation
+│   │   ├── components/3d/              # HolographicGlobe.tsx, SpectrogramVisualizer3D.tsx
+│   │   ├── components/                 # DualEvidenceSection, VerdictBanner, Image/Audio/Video/Fusion views, EvidencePanel
+│   │   ├── App.tsx                     # 7-Tab multi-tab workbench controller
+│   │   └── style.css                   # Responsive dark-cybersecurity stylesheet
+│   └── package.json                    # React 19, Three.js / R3F, Lucide, TypeScript, Vite
+├── models/                             # Saved CPU-compatible PyTorch & MediaPipe model checkpoints
+├── Dockerfile                          # Multi-stage Node 20 + Python 3.12 CPU container (port 7860 / $PORT)
+├── requirements-docker.txt             # Production CPU Python dependency manifest
+├── generate_sdlc_diagram.py            # Generates SDLC & runtime workflow figures
+├── generate_40page_report.py           # Generates 40-page illustrated Word report
+├── generate_presentation_clean.py      # Generates 10-slide presentation deck
+└── README.md                           # Project documentation
 ```
 
 ---
 
-## Quickstart & Installation
+## Local Run & Free Cloud Deployment Guide
 
-### Prerequisites
-- **Python 3.11 – 3.13**
-- **Node.js 20 LTS+**
-- **ffmpeg / ffprobe** in system `PATH` (for video audio demuxing in Multimodal Late Fusion)
-
-### 1. Clone the Repository
-```bash
+### 1. Local Launch (Windows PowerShell)
+```powershell
 git clone https://github.com/Sonali-CU/VeriSight-AI.git
 cd VeriSight-AI
-```
-
-### 2. Unified One-Click Launch (Recommended)
-Run the FastAPI server (serving both API + compiled production UI at `http://localhost:8000`) cleanly in one step:
-```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
-*(Or execute `python run_demo.py` / `run_demo.bat` to launch local serving alongside an optional Cloudflare CA-signed public HTTPS tunnel).*
+Open **`http://127.0.0.1:8000`** in your browser (`http://127.0.0.1:8000/docs` for Swagger API).
 
-### 3. Development Mode (Separate Frontend & Backend)
-```powershell
-# Terminal 1: FastAPI Backend
-.\.venv\Scripts\Activate.ps1
-pip install -r backend/requirements.txt
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-
-# Terminal 2: Vite Frontend Dev Server
-cd frontend
-npm install
-npm run dev
+### 2. Local Docker Container
+```bash
+docker build -t verisight-ai .
+docker run -p 7860:7860 verisight-ai
 ```
-Open `http://localhost:8000` (production bundled UI) or `http://localhost:5173` (Vite HMR dev server).
+Open **`http://localhost:7860`**.
 
-### 4. Run Automated Backend Test Suite
-```powershell
-.\.venv\Scripts\python.exe -m pytest backend/tests -v
-```
-
----
-
-## Academic Project Deliverables
-
-- **Full Project Documentation Report (`.pdf`):** [docs/VeriSight_AI_Project_Report.pdf](docs/VeriSight_AI_Project_Report.pdf) — Complete engineering report covering problem statement, 4-tier architecture diagram, methodology, frontend/backend modules, live working web screenshots, verified benchmark results, honest strengths/limitations, and conclusion.
-- **Markdown Project Report (`.md`):** [docs/VeriSight_AI_Project_Report.md](docs/VeriSight_AI_Project_Report.md) — GitHub-readable Markdown edition with embedded diagrams and screenshots.
-- **Presentation Slides (`.pptx`):** [docs/VeriSight_AI_Master_Project_Presentation.pptx](docs/VeriSight_AI_Master_Project_Presentation.pptx) — 14-slide defense presentation with speaker notes generated via `generate_presentation.py`.
+### 3. Deploy for Free on Hugging Face Spaces (Recommended — `2 vCPU`, `16 GB RAM`)
+Because VeriSight runs full PyTorch + `WAV2VEC2_BASE` (`>512 MB RAM` peak), `512 MB` free PaaS containers OOM during audio initialization. **Hugging Face Spaces (Docker CPU Basic)** provides `16 GB RAM` for free:
+1. Create a new Space on Hugging Face choosing **SDK: Docker** -> Hardware **CPU Basic (Free · 16 GB RAM)**.
+2. Prepend Hugging Face YAML header in your Space's `README.md` (`title: VeriSight AI`, `sdk: docker`, `app_port: 7860`) and push this repository (`Dockerfile`, `requirements-docker.txt`, `backend/`, `frontend/`, `models/`, `configs/`).
+3. Hugging Face automatically builds the Node 20 + Python 3.12 container and exposes a permanent HTTPS URL.
 
 ---
 
-## Ethical AI Governance & Disclaimer
-
-VeriSight AI is built strictly as a **human-in-the-loop decision-support system** for digital forensics and academic research:
-- **Probabilistic Verdicts:** Outputs calibrated probability signals (`REAL-LIKE`, `SPOOF-LIKE`, `INCONCLUSIVE`) rather than deterministic legal accusations.
-- **Inconclusive Safety Buffer:** Composite scores inside `[0.44, 0.56]` explicitly flag cases for secondary human examiner review.
-- **Local Privacy:** Uploaded media is processed transiently in local memory and cleaned immediately after inference without third-party cloud transmission.
+## Project Deliverables
+- **40-Page Capstone Report (`.docx`):** [docs/VeriSight_AI_Project_Report_40Pages.docx](docs/VeriSight_AI_Project_Report_40Pages.docx)
+- **Presentation Slides (`.pptx`):** [docs/VeriSight_AI_Presentation.pptx](docs/VeriSight_AI_Presentation.pptx)
+- **10-Minute Speaker & Demo Script (`.md`):** [docs/VeriSight_AI_Presentation_Script.md](docs/VeriSight_AI_Presentation_Script.md)
 
 ---
 
-## License
-
-This project is released for academic and cybersecurity research under the **MIT License**.
+## Ethical AI Governance
+VeriSight AI is engineered strictly as a **human-in-the-loop forensic decision-support system**. Classifications (`AUTHENTIC_REAL`, `FACIAL_DEEPFAKE`, `AI_GENERATED`, `INCONCLUSIVE`) carry calibrated probability bounds (`[0.44, 0.56]` deferral safety buffer), complete dual-sided evidence, and `SHA-256` custody digests without transmitting user media to third-party servers.

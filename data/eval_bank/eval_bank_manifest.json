@@ -1,0 +1,850 @@
+{
+  "image": [
+    {
+      "id": "img_real_01",
+      "filename": "real_01_Demo_Authentic_Portrait.jpeg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Demo Authentic Portrait #1",
+      "source": "Demo_Authentic_Portrait",
+      "size_bytes": 228305
+    },
+    {
+      "id": "img_real_02",
+      "filename": "real_02_FFHQ_Real_Camera.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real FFHQ Real Camera #2",
+      "source": "FFHQ_Real_Camera",
+      "size_bytes": 112801
+    },
+    {
+      "id": "img_real_03",
+      "filename": "real_03_FFHQ_Real_Camera.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real FFHQ Real Camera #3",
+      "source": "FFHQ_Real_Camera",
+      "size_bytes": 107152
+    },
+    {
+      "id": "img_real_04",
+      "filename": "real_04_FFHQ_Real_Camera.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real FFHQ Real Camera #4",
+      "source": "FFHQ_Real_Camera",
+      "size_bytes": 88061
+    },
+    {
+      "id": "img_real_05",
+      "filename": "real_05_Flickr30k_Real.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Flickr30k Real #5",
+      "source": "Flickr30k_Real",
+      "size_bytes": 32334
+    },
+    {
+      "id": "img_real_06",
+      "filename": "real_06_Flickr30k_Real.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Flickr30k Real #6",
+      "source": "Flickr30k_Real",
+      "size_bytes": 37573
+    },
+    {
+      "id": "img_real_07",
+      "filename": "real_07_Flickr30k_Real.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Flickr30k Real #7",
+      "source": "Flickr30k_Real",
+      "size_bytes": 27751
+    },
+    {
+      "id": "img_real_08",
+      "filename": "real_08_Infinix_Real_Camera.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Infinix Real Camera #8",
+      "source": "Infinix_Real_Camera",
+      "size_bytes": 2512418
+    },
+    {
+      "id": "img_real_09",
+      "filename": "real_09_Infinix_Real_Camera.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Infinix Real Camera #9",
+      "source": "Infinix_Real_Camera",
+      "size_bytes": 2451135
+    },
+    {
+      "id": "img_real_10",
+      "filename": "real_10_Infinix_Real_Camera.jpg",
+      "modality": "image",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Infinix Real Camera #10",
+      "source": "Infinix_Real_Camera",
+      "size_bytes": 2041772
+    },
+    {
+      "id": "img_fake_01",
+      "filename": "fake_01_OpenAI_GPT_Image_Unseen.png",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI OpenAI GPT Image Unseen #1",
+      "source": "OpenAI_GPT_Image_Unseen",
+      "size_bytes": 2705163
+    },
+    {
+      "id": "img_fake_02",
+      "filename": "fake_02_OpenAI_GPT_Image.png",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI OpenAI GPT Image #2",
+      "source": "OpenAI_GPT_Image",
+      "size_bytes": 2390117
+    },
+    {
+      "id": "img_fake_03",
+      "filename": "fake_03_OpenAI_GPT_Image.png",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI OpenAI GPT Image #3",
+      "source": "OpenAI_GPT_Image",
+      "size_bytes": 2096558
+    },
+    {
+      "id": "img_fake_04",
+      "filename": "fake_04_SDXL_1.0.jpg",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI SDXL 1.0 #4",
+      "source": "SDXL_1.0",
+      "size_bytes": 48144
+    },
+    {
+      "id": "img_fake_05",
+      "filename": "fake_05_SDXL_1.0.jpg",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI SDXL 1.0 #5",
+      "source": "SDXL_1.0",
+      "size_bytes": 47931
+    },
+    {
+      "id": "img_fake_06",
+      "filename": "fake_06_FLUX_1_dev_Portrait.jpg",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI FLUX 1 dev Portrait #6",
+      "source": "FLUX_1_dev_Portrait",
+      "size_bytes": 6725
+    },
+    {
+      "id": "img_fake_07",
+      "filename": "fake_07_FLUX_1_dev_Portrait.jpg",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI FLUX 1 dev Portrait #7",
+      "source": "FLUX_1_dev_Portrait",
+      "size_bytes": 7535
+    },
+    {
+      "id": "img_fake_08",
+      "filename": "fake_08_Midjourney_v6.jpg",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI Midjourney v6 #8",
+      "source": "Midjourney_v6",
+      "size_bytes": 150818
+    },
+    {
+      "id": "img_fake_09",
+      "filename": "fake_09_Midjourney_v6.jpg",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI Midjourney v6 #9",
+      "source": "Midjourney_v6",
+      "size_bytes": 112479
+    },
+    {
+      "id": "img_fake_10",
+      "filename": "fake_10_OpenAI_GPT_Image.png",
+      "modality": "image",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "AI OpenAI GPT Image #10",
+      "source": "OpenAI_GPT_Image",
+      "size_bytes": 3008313
+    }
+  ],
+  "audio": [
+    {
+      "id": "aud_real_01",
+      "filename": "real_01_Demo_Human_Speech.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #1 (Demo Human Speech)",
+      "source": "Demo_Human_Speech",
+      "size_bytes": 93584
+    },
+    {
+      "id": "aud_real_02",
+      "filename": "real_02_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #2 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 55875
+    },
+    {
+      "id": "aud_real_03",
+      "filename": "real_03_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #3 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 38319
+    },
+    {
+      "id": "aud_real_04",
+      "filename": "real_04_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #4 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 57182
+    },
+    {
+      "id": "aud_real_05",
+      "filename": "real_05_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #5 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 42560
+    },
+    {
+      "id": "aud_real_06",
+      "filename": "real_06_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #6 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 98430
+    },
+    {
+      "id": "aud_real_07",
+      "filename": "real_07_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #7 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 67239
+    },
+    {
+      "id": "aud_real_08",
+      "filename": "real_08_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #8 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 59987
+    },
+    {
+      "id": "aud_real_09",
+      "filename": "real_09_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #9 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 72392
+    },
+    {
+      "id": "aud_real_10",
+      "filename": "real_10_ASVspoof_LA_Eval_Bonafide.flac",
+      "modality": "audio",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Human Voice #10 (ASVspoof LA Eval Bonafide)",
+      "source": "ASVspoof_LA_Eval_Bonafide",
+      "size_bytes": 66220
+    },
+    {
+      "id": "aud_fake_01",
+      "filename": "fake_01_Demo_AI_TTS_Vocoder.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #1 (Demo AI TTS Vocoder)",
+      "source": "Demo_AI_TTS_Vocoder",
+      "size_bytes": 35446
+    },
+    {
+      "id": "aud_fake_02",
+      "filename": "fake_02_ASVspoof_LA_Eval_A08.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #2 (ASVspoof LA Eval A08)",
+      "source": "ASVspoof_LA_Eval_A08",
+      "size_bytes": 27199
+    },
+    {
+      "id": "aud_fake_03",
+      "filename": "fake_03_ASVspoof_LA_Eval_A11.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #3 (ASVspoof LA Eval A11)",
+      "source": "ASVspoof_LA_Eval_A11",
+      "size_bytes": 68636
+    },
+    {
+      "id": "aud_fake_04",
+      "filename": "fake_04_ASVspoof_LA_Eval_A13.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #4 (ASVspoof LA Eval A13)",
+      "source": "ASVspoof_LA_Eval_A13",
+      "size_bytes": 33136
+    },
+    {
+      "id": "aud_fake_05",
+      "filename": "fake_05_ASVspoof_LA_Eval_A14.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #5 (ASVspoof LA Eval A14)",
+      "source": "ASVspoof_LA_Eval_A14",
+      "size_bytes": 35805
+    },
+    {
+      "id": "aud_fake_06",
+      "filename": "fake_06_ASVspoof_LA_Eval_A17.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #6 (ASVspoof LA Eval A17)",
+      "source": "ASVspoof_LA_Eval_A17",
+      "size_bytes": 80001
+    },
+    {
+      "id": "aud_fake_07",
+      "filename": "fake_07_ASVspoof_LA_Eval_A18.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #7 (ASVspoof LA Eval A18)",
+      "source": "ASVspoof_LA_Eval_A18",
+      "size_bytes": 39214
+    },
+    {
+      "id": "aud_fake_08",
+      "filename": "fake_08_ASVspoof_LA_Eval_A09.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #8 (ASVspoof LA Eval A09)",
+      "source": "ASVspoof_LA_Eval_A09",
+      "size_bytes": 145430
+    },
+    {
+      "id": "aud_fake_09",
+      "filename": "fake_09_ASVspoof_LA_Eval_A16.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #9 (ASVspoof LA Eval A16)",
+      "source": "ASVspoof_LA_Eval_A16",
+      "size_bytes": 81222
+    },
+    {
+      "id": "aud_fake_10",
+      "filename": "fake_10_ASVspoof_LA_Eval_A12.flac",
+      "modality": "audio",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Synthetic Voice #10 (ASVspoof LA Eval A12)",
+      "source": "ASVspoof_LA_Eval_A12",
+      "size_bytes": 57340
+    }
+  ],
+  "video": [
+    {
+      "id": "vid_real_01",
+      "filename": "real_01_Demo_Authentic_Interview.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #1 (Demo Authentic Interview)",
+      "source": "Demo_Authentic_Interview",
+      "has_audio": true,
+      "size_bytes": 33122527
+    },
+    {
+      "id": "vid_real_02",
+      "filename": "real_02_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #2 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 1890734
+    },
+    {
+      "id": "vid_real_03",
+      "filename": "real_03_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #3 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 11353075
+    },
+    {
+      "id": "vid_real_04",
+      "filename": "real_04_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #4 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 4330494
+    },
+    {
+      "id": "vid_real_05",
+      "filename": "real_05_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #5 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 5822370
+    },
+    {
+      "id": "vid_real_06",
+      "filename": "real_06_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #6 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 6575959
+    },
+    {
+      "id": "vid_real_07",
+      "filename": "real_07_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #7 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 6013328
+    },
+    {
+      "id": "vid_real_08",
+      "filename": "real_08_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #8 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 6197341
+    },
+    {
+      "id": "vid_real_09",
+      "filename": "real_09_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #9 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 5108908
+    },
+    {
+      "id": "vid_real_10",
+      "filename": "real_10_Google_DFD_Real.mp4",
+      "modality": "video",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real Video #10 (Google DFD Real)",
+      "source": "Google_DFD_Real",
+      "has_audio": false,
+      "size_bytes": 11739146
+    },
+    {
+      "id": "vid_fake_01",
+      "filename": "fake_01_Demo_Manipulated_FaceSwap.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #1 (Demo Manipulated FaceSwap)",
+      "source": "Demo_Manipulated_FaceSwap",
+      "has_audio": true,
+      "size_bytes": 8405262
+    },
+    {
+      "id": "vid_fake_02",
+      "filename": "fake_02_Midjourney_AI_Video_Demo.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake/AI Video #2 (Midjourney AI Video Demo)",
+      "source": "Midjourney_AI_Video_Demo",
+      "has_audio": false,
+      "size_bytes": 4226395
+    },
+    {
+      "id": "vid_fake_03",
+      "filename": "fake_03_Google_DFD_Deepfake.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #3 (Google DFD Deepfake)",
+      "source": "Google_DFD_Deepfake",
+      "has_audio": false,
+      "size_bytes": 5290755
+    },
+    {
+      "id": "vid_fake_04",
+      "filename": "fake_04_Google_DFD_Deepfake.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #4 (Google DFD Deepfake)",
+      "source": "Google_DFD_Deepfake",
+      "has_audio": false,
+      "size_bytes": 1164071
+    },
+    {
+      "id": "vid_fake_05",
+      "filename": "fake_05_Google_DFD_Deepfake.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #5 (Google DFD Deepfake)",
+      "source": "Google_DFD_Deepfake",
+      "has_audio": false,
+      "size_bytes": 9123749
+    },
+    {
+      "id": "vid_fake_06",
+      "filename": "fake_06_Google_DFD_Deepfake.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #6 (Google DFD Deepfake)",
+      "source": "Google_DFD_Deepfake",
+      "has_audio": false,
+      "size_bytes": 5056283
+    },
+    {
+      "id": "vid_fake_07",
+      "filename": "fake_07_Google_DFD_Deepfake.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #7 (Google DFD Deepfake)",
+      "source": "Google_DFD_Deepfake",
+      "has_audio": false,
+      "size_bytes": 3489591
+    },
+    {
+      "id": "vid_fake_08",
+      "filename": "fake_08_Google_DFD_Deepfake.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake/AI Video #8 (Google DFD Deepfake)",
+      "source": "Google_DFD_Deepfake",
+      "has_audio": false,
+      "size_bytes": 6582803
+    },
+    {
+      "id": "vid_fake_09",
+      "filename": "fake_09_Midjourney_AI_Video_Unseen.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake/AI Video #9 (Midjourney AI Video Unseen)",
+      "source": "Midjourney_AI_Video_Unseen",
+      "has_audio": false,
+      "size_bytes": 4330093
+    },
+    {
+      "id": "vid_fake_10",
+      "filename": "fake_10_Midjourney_AI_Video_Unseen.mp4",
+      "modality": "video",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake/AI Video #10 (Midjourney AI Video Unseen)",
+      "source": "Midjourney_AI_Video_Unseen",
+      "has_audio": false,
+      "size_bytes": 3373088
+    }
+  ],
+  "fusion": [
+    {
+      "id": "fus_real_01",
+      "filename": "real_01_Native_Authentic_AV.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #1 (Native Authentic Interview)",
+      "source": "Native_AudioVisual_Real",
+      "has_audio": true,
+      "size_bytes": 33122527
+    },
+    {
+      "id": "fus_real_02",
+      "filename": "real_02_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #2 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 1999160
+    },
+    {
+      "id": "fus_real_03",
+      "filename": "real_03_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #3 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 11654200
+    },
+    {
+      "id": "fus_real_04",
+      "filename": "real_04_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #4 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 4542479
+    },
+    {
+      "id": "fus_real_05",
+      "filename": "real_05_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #5 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 6119874
+    },
+    {
+      "id": "fus_real_06",
+      "filename": "real_06_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #6 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 6979184
+    },
+    {
+      "id": "fus_real_07",
+      "filename": "real_07_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #7 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 6224987
+    },
+    {
+      "id": "fus_real_08",
+      "filename": "real_08_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #8 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 6524715
+    },
+    {
+      "id": "fus_real_09",
+      "filename": "real_09_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #9 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 5473582
+    },
+    {
+      "id": "fus_real_10",
+      "filename": "real_10_Camera_Plus_Genuine_Speech.mp4",
+      "modality": "fusion",
+      "ground_truth": "REAL",
+      "expected_category": "AUTHENTIC_REAL",
+      "title": "Real AV #10 (Real Camera + Genuine Speech Pair)",
+      "source": "AudioVisual_Pair_RealCamera_BonafideSpeech",
+      "has_audio": true,
+      "size_bytes": 2007506
+    },
+    {
+      "id": "fus_fake_01",
+      "filename": "fake_01_Native_Multimodal_Fake.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake AV #1 (Native Manipulated Multimodal)",
+      "source": "Native_AudioVisual_Fake",
+      "has_audio": true,
+      "size_bytes": 8405262
+    },
+    {
+      "id": "fus_fake_02",
+      "filename": "fake_02_Deepfake_Face_Plus_Spoof_Audio.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake AV #2 (Deepfake Face Plus Spoof Audio)",
+      "source": "Deepfake_Face_Plus_Spoof_Audio",
+      "has_audio": true,
+      "size_bytes": 5583891
+    },
+    {
+      "id": "fus_fake_03",
+      "filename": "fake_03_Deepfake_Face_Plus_Spoof_Audio.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake AV #3 (Deepfake Face Plus Spoof Audio)",
+      "source": "Deepfake_Face_Plus_Spoof_Audio",
+      "has_audio": true,
+      "size_bytes": 1249932
+    },
+    {
+      "id": "fus_fake_04",
+      "filename": "fake_04_Deepfake_Face_Plus_Spoof_Audio.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "FACIAL_DEEPFAKE",
+      "title": "Fake AV #4 (Deepfake Face Plus Spoof Audio)",
+      "source": "Deepfake_Face_Plus_Spoof_Audio",
+      "has_audio": true,
+      "size_bytes": 9382402
+    },
+    {
+      "id": "fus_fake_05",
+      "filename": "fake_05_Generative_AI_Video_Plus_Spoof_Audio.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake AV #5 (Generative AI Video Plus Spoof Audio)",
+      "source": "Generative_AI_Video_Plus_Spoof_Audio",
+      "has_audio": true,
+      "size_bytes": 4377218
+    },
+    {
+      "id": "fus_fake_06",
+      "filename": "fake_06_Generative_AI_Video_Plus_Spoof_Audio.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake AV #6 (Generative AI Video Plus Spoof Audio)",
+      "source": "Generative_AI_Video_Plus_Spoof_Audio",
+      "has_audio": true,
+      "size_bytes": 3419275
+    },
+    {
+      "id": "fus_fake_07",
+      "filename": "fake_07_Generative_AI_Video_Plus_Spoof_Audio.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake AV #7 (Generative AI Video Plus Spoof Audio)",
+      "source": "Generative_AI_Video_Plus_Spoof_Audio",
+      "has_audio": true,
+      "size_bytes": 5830908
+    },
+    {
+      "id": "fus_fake_08",
+      "filename": "fake_08_Voice_Clone_Dubbing_On_Real_Video.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake AV #8 (Voice Clone Dubbing On Real Video)",
+      "source": "Voice_Clone_Dubbing_On_Real_Video",
+      "has_audio": true,
+      "size_bytes": 2016145
+    },
+    {
+      "id": "fus_fake_09",
+      "filename": "fake_09_Voice_Clone_Dubbing_On_Real_Video.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake AV #9 (Voice Clone Dubbing On Real Video)",
+      "source": "Voice_Clone_Dubbing_On_Real_Video",
+      "has_audio": true,
+      "size_bytes": 11692917
+    },
+    {
+      "id": "fus_fake_10",
+      "filename": "fake_10_Voice_Clone_Dubbing_On_Real_Video.mp4",
+      "modality": "fusion",
+      "ground_truth": "FAKE",
+      "expected_category": "AI_GENERATED",
+      "title": "Fake AV #10 (Voice Clone Dubbing On Real Video)",
+      "source": "Voice_Clone_Dubbing_On_Real_Video",
+      "has_audio": true,
+      "size_bytes": 4567888
+    }
+  ]
+}

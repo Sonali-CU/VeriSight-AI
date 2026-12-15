@@ -19,7 +19,7 @@ export default function VideoForensicView({ result, previewUrl, videoMode }: Vid
           <h3>VIDEO FORENSIC SEQUENCE ANALYSIS</h3>
         </div>
         <div className="badge-chip text-magenta">
-          {videoMode === 'temporal' ? 'TEMPORAL BiLSTM SEQUENCE' : 'FRAME ENSEMBLE SAMPLING'}
+          {videoMode === 'temporal' ? 'TEMPORAL MOTION SEQUENCE' : 'KEY-FRAME SPATIAL SCAN'}
         </div>
       </div>
 
@@ -36,7 +36,7 @@ export default function VideoForensicView({ result, previewUrl, videoMode }: Vid
         </div>
         <div className="v-stat">
           <Cpu size={16} className="text-magenta" />
-          <span>ARCHITECTURE: <strong>{result.model}</strong></span>
+          <span>SCAN MODE: <strong>{videoMode === 'temporal' ? 'Motion Continuity Scan' : 'Key-Frame Spatial Scan'}</strong></span>
         </div>
         <div className="v-stat">
           <BarChart2 size={16} className="text-lime" />
@@ -89,8 +89,8 @@ export default function VideoForensicView({ result, previewUrl, videoMode }: Vid
         <div className="temporal-sequence-callout">
           <Cpu size={20} className="text-cyan inline mr-2" />
           <span>
-            Temporal BiLSTM analyzes frame-to-frame feature transitions across 16 sequential timestamps to detect
-            inter-frame flickering, unnatural facial muscle dynamics, and temporal synthesis artifacts.
+            {result.why_classified ||
+              'Motion continuity analysis tracks frame-to-frame feature transitions across 16 sequential timestamps alongside spatial texture checks to detect both face swaps and generative AI videos.'}
           </span>
         </div>
       )}

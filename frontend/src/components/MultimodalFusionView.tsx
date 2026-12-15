@@ -45,7 +45,7 @@ export default function MultimodalFusionView({ result, previewUrl }: MultimodalF
                 : 'N/A'}
             </strong>
           </div>
-          <small className="cyber-mono text-muted text-xs">Model: EfficientNet-B0 Frame Ensemble</small>
+          <small className="cyber-mono text-muted text-xs">Signal: Key-frame spatial &amp; texture scan</small>
         </div>
 
         <div className="fusion-stream-card">
@@ -62,7 +62,7 @@ export default function MultimodalFusionView({ result, previewUrl }: MultimodalF
                 : 'N/A'}
             </strong>
           </div>
-          <small className="cyber-mono text-muted text-xs">Model: BiLSTM 16-Frame Sequence</small>
+          <small className="cyber-mono text-muted text-xs">Signal: 16-frame motion &amp; blink continuity</small>
         </div>
 
         <div className="fusion-stream-card">
@@ -79,16 +79,15 @@ export default function MultimodalFusionView({ result, previewUrl }: MultimodalF
                 : 'NO AUDIO TRACK'}
             </strong>
           </div>
-          <small className="cyber-mono text-muted text-xs">Model: ASVspoof 2019 AudioSpoofCNN</small>
+          <small className="cyber-mono text-muted text-xs">Signal: Vocal harmonics &amp; waveform transitions</small>
         </div>
       </div>
 
       <div className="fusion-synthesis-callout">
         <Layers size={18} className="text-cyan inline mr-2" />
         <span>
-          Multimodal late fusion evaluates cross-stream consistency. When synthetic speech or unnatural facial
-          dynamics are detected, modality scores are calibrated and combined using normalized weights to produce a
-          single unified manipulation index while preventing single-modality bias.
+          {result.why_classified ||
+            'Multimodal late fusion evaluates cross-stream consistency across visual frames, temporal dynamics, and acoustic embeddings while preventing single-modality bias.'}
         </span>
       </div>
     </div>

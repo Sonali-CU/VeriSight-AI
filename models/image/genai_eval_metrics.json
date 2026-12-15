@@ -1,0 +1,111 @@
+{
+  "model": "VeriSight GenAI Classifier (linear: EfficientNet-B0 1280d + 10 Physics/FFT Features)",
+  "train_samples_augmented": 872,
+  "val_samples": 112,
+  "held_out_test_samples": 138,
+  "selected_head": "linear_C6.0",
+  "val_metrics": {
+    "threshold": 0.4513,
+    "accuracy": 0.9107,
+    "balanced_accuracy": 0.8995,
+    "f1_ai": 0.9265,
+    "roc_auc": 0.9542,
+    "eer": 0.107
+  },
+  "held_out_test_at_0.50": {
+    "threshold": 0.5,
+    "accuracy": 0.9058,
+    "balanced_accuracy": 0.888,
+    "f1_ai": 0.9257,
+    "roc_auc": 0.9682,
+    "eer": 0.145
+  },
+  "held_out_test_at_val_th": {
+    "threshold": 0.4513,
+    "accuracy": 0.8986,
+    "balanced_accuracy": 0.8758,
+    "f1_ai": 0.9213,
+    "roc_auc": 0.9682,
+    "eer": 0.145
+  },
+  "per_generator_test": {
+    "DFD_Real_Video_Frame": {
+      "count": 6,
+      "true_label": "REAL_PHOTO",
+      "accuracy_at_0.50": 0.5,
+      "mean_ai_prob": 0.4768
+    },
+    "Demo_Authentic_Portrait": {
+      "count": 1,
+      "true_label": "REAL_PHOTO",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.2483
+    },
+    "FFHQ_Real_Camera": {
+      "count": 20,
+      "true_label": "REAL_PHOTO",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.0283
+    },
+    "FLUX_1_dev_Portrait": {
+      "count": 13,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.969
+    },
+    "Flickr30k_Real": {
+      "count": 20,
+      "true_label": "REAL_PHOTO",
+      "accuracy_at_0.50": 0.7,
+      "mean_ai_prob": 0.3275
+    },
+    "Infinix_Real_Camera": {
+      "count": 8,
+      "true_label": "REAL_PHOTO",
+      "accuracy_at_0.50": 0.75,
+      "mean_ai_prob": 0.3111
+    },
+    "Midjourney_Video_Frame": {
+      "count": 12,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 0.9167,
+      "mean_ai_prob": 0.8932
+    },
+    "Midjourney_v6": {
+      "count": 25,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.854
+    },
+    "OpenAI_GPT_Image": {
+      "count": 10,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.788
+    },
+    "OpenAI_GPT_Image_Unseen": {
+      "count": 1,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 0.0,
+      "mean_ai_prob": 0.3707
+    },
+    "SDXL_1.0": {
+      "count": 15,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.9782
+    },
+    "SD_2.1": {
+      "count": 7,
+      "true_label": "AI_GENERATED",
+      "accuracy_at_0.50": 1.0,
+      "mean_ai_prob": 0.819
+    }
+  },
+  "spotlight_unseen": {
+    "AI_InstaInfluencer_PNG_native": 0.3707,
+    "AI_InstaInfluencer_PNG_jpeg_q85": 0.398,
+    "01_Authentic_Human_Face_native": 0.2483,
+    "01_Authentic_Human_Face_jpeg_q85": 0.2262
+  }
+}

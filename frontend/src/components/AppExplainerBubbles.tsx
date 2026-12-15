@@ -31,9 +31,9 @@ const EXPLAINER_BUBBLES: ExplainerItem[] = [
       'VeriSight AI is a comprehensive forensic cyber defense platform. It inspects digital media bitstreams—images, video sequences, and speech audio—to detect whether they were created by a real human or generated/manipulated by artificial intelligence.',
     color: 'cyan',
     bullets: [
-      'Scans for traditional FaceSwaps and modern Generative AI (Diffusion, ElevenLabs).',
-      'Runs 100% locally on CPU without sending your private files to third-party clouds.',
-      'Generates court-ready forensic reports and cryptographic chain of custody.'
+      'Scans for traditional FaceSwaps and modern Generative AI imagery or cloned speech.',
+      'Runs 100% locally without sending private files to third-party clouds.',
+      'Generates transparent technical proofs alongside plain-language explanations.'
     ]
   },
   {
@@ -42,26 +42,26 @@ const EXPLAINER_BUBBLES: ExplainerItem[] = [
     title: 'How It Catches GenAI Images',
     shortDesc: '2D FFT Frequency Decay Law',
     fullDesc:
-      'Modern AI generators (Midjourney, DALL-E 3, Flux) create seamless portraits with no cut-and-paste seams. VeriSight AI inspects their 2D Fourier frequency spectrum. Natural camera lenses obey a 1/f physical energy drop. Diffusion models disrupt this with telltale high-frequency upsampling artifacts.',
+      'Modern AI generators create seamless portraits with no visible cut-and-paste seams. VeriSight inspects their 2D Fourier frequency spectrum. Natural camera lenses obey a 1/f physical energy drop, while synthetic upsamplers leave microscopic high-frequency lattice patterns.',
     color: 'magenta',
     bullets: [
-      'EfficientNet-B0 scans for facial boundary blur and pixel warping.',
+      'Spatial texture analysis checks for facial boundary blur and pixel warping.',
       '2D Fast Fourier Transform (FFT) reveals microscopic noise lattice patterns.',
-      'Grad-CAM heatmaps highlight suspicious facial zones in bright glowing red.'
+      'Saliency heatmaps highlight suspicious facial zones in bright glowing red.'
     ]
   },
   {
     id: 'wav2vec-speech',
     icon: <Activity size={16} />,
-    title: 'Wav2Vec 2.0 Speech Forensics',
-    shortDesc: 'Dual-Domain Acoustic Ensemble',
+    title: 'Dual-Domain Speech Forensics',
+    shortDesc: 'Spectral + Waveform Verification',
     fullDesc:
-      'Voice cloning tools (like ElevenLabs) can mimic any executive or politician. VeriSight fuses a 64-band Log-Mel 2D-CNN with the 94.3-million-parameter Wav2Vec 2.0 foundation model to catch spectral voids and neural vocoder phase discontinuities.',
+      'Voice cloning tools mimic human timbre closely to the ear. VeriSight combines frequency-band spectrogram scoring with temporal speech-transition analysis to catch spectral voids and synthetic phase discontinuities.',
     color: 'lime',
     bullets: [
-      'Log-Mel CNN evaluates frequency bands between 0 Hz and 8 kHz in < 25 ms.',
-      'Wav2Vec 2.0 extracts deep contextual speech embeddings from raw waveforms.',
-      'Flags synthetic vocoder indicators above 7.2 kHz commonly left by TTS engines.'
+      'Spectral energy scoring evaluates frequency bands between 0 Hz and 8 kHz.',
+      'Waveform transition modeling checks natural smoothness between speech frames.',
+      'Flags high-frequency cutoff anomalies commonly left by neural vocoders.'
     ]
   },
   {

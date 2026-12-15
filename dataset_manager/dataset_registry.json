@@ -64,12 +64,12 @@
     "name": "Deepfake-Eval-2024",
     "modality": "multimodal",
     "role": "in_the_wild_test",
-    "source_url": "https://deepfake-eval-2024.com/",
-    "access": "Review paper/repository access, licence and evaluation restrictions.",
-    "license_review": "pending",
-    "access_status": "not_requested",
+    "source_url": "https://huggingface.co/datasets/nuriachandra/Deepfake-Eval-2024",
+    "access": "Gated CC-BY-SA-4.0 dataset (evaluation-only, no training). Requires repo author approval on Hugging Face.",
+    "license_review": "cc-by-sa-4.0-eval-only",
+    "access_status": "awaiting_author_approval",
     "direct_download_url": null,
-    "notes": "PPT plan: primary in-the-wild evaluation set; keep evaluation-only unless permitted fine-tuning is declared."
+    "notes": "Verified HTTP 403 awaiting review from repo authors on 2026-12-03. Ready runner: backend/app/forensics/eval_deepfake2024.py (reads HF_TOKEN from environment once approved)."
   },
   {
     "id": "inthewild_audio",

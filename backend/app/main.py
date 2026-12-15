@@ -10,6 +10,7 @@ import soundfile as sf
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 
 from .config import UPLOAD_DIR, MAX_UPLOAD_MB, ALLOWED_EXTENSIONS, PROJECT_ROOT
 from .model_registry import modality_status, read_registry
@@ -18,6 +19,8 @@ from .inference.video_detector import predict_video
 from .inference.temporal_video_detector import predict_temporal_video
 from .inference.audio_detector import predict_audio
 from .inference.late_fusion import predict_fusion
+from .forensics.explainability import get_system_overview_payload
+from .forensics.run_eval_bank import evaluate_single_modality, EVAL_DIR, MANIFEST_PATH, OUT_RESULTS
 
 
 app = FastAPI(
@@ -230,7 +233,11 @@ async def predict_audio_endpoint(file: UploadFile = File(...)):
                 detail=f"File exceeds {MAX_UPLOAD_MB} MB limit."
             )
 
-        result = predict_audio(contents, Path(file.filename or "upload.wav").name)
+        result = await run_in_threadpool(
+            predict_audio,
+            contents,
+            Path(file.filename or "upload.wav").name,
+        )
 
         return {
             "status": "success",
@@ -310,25 +317,27 @@ async def predict(
                     status_code=400,
                     detail="Uploaded file is not a valid image."
                 )
-            result = predict_image(image)
+            result = await run_in_threadpool(predict_image, image)
 
         elif modality == "video":
-            result = predict_video(
-                video_bytes=contents,
-                filename=Path(file.filename or "upload.mp4").name,
-                max_frames=8
+            result = await run_in_threadpool(
+                predict_video,
+                contents,
+                Path(file.filename or "upload.mp4").name,
+                8,
             )
 
         elif modality == "audio":
-            result = predict_audio(
-                audio_bytes=contents,
-                filename=Path(file.filename or "upload.wav").name
+            result = await run_in_threadpool(
+                predict_audio,
+                contents,
+                Path(file.filename or "upload.wav").name,
             )
 
         else:  # fusion
             temp_target = UPLOAD_DIR / f"{uuid4().hex}{suffix}"
             temp_target.write_bytes(contents)
-            result = predict_fusion(temp_target)
+            result = await run_in_threadpool(predict_fusion, temp_target)
 
         if isinstance(result, dict):
             result.setdefault("sha256", hashlib.sha256(contents).hexdigest())
@@ -383,7 +392,7 @@ async def predict_temporal(file: UploadFile = File(...)):
             )
 
         target.write_bytes(contents)
-        result = predict_temporal_video(target)
+        result = await run_in_threadpool(predict_temporal_video, target)
         if isinstance(result, dict):
             result.setdefault("sha256", hashlib.sha256(contents).hexdigest())
 
@@ -431,13 +440,52 @@ async def list_demo_samples():
 @app.get("/api/v1/samples/{filename}")
 async def get_demo_sample(filename: str):
     """Serves a curated test media sample file."""
+    safe_name = Path(filename).name
     samples_dir = PROJECT_ROOT / "demo_samples"
-    target = samples_dir / filename
+    target = samples_dir / safe_name
     if not target.is_file():
-        target = Path(r"C:\Users\DELL\Desktop\VeriSight_Demo_Samples") / filename
+        target = Path(r"C:\Users\DELL\Desktop\VeriSight_Demo_Samples") / safe_name
     if not target.is_file():
-        raise HTTPException(status_code=404, detail=f"Sample file {filename} not found.")
-    return FileResponse(target, filename=filename)
+        raise HTTPException(status_code=404, detail=f"Sample file {safe_name} not found.")
+    return FileResponse(target, filename=safe_name)
+
+
+@app.get("/api/v1/system/overview")
+async def system_overview():
+    """Returns backend-authored plain-language & technical workflow and benchmark status."""
+    return get_system_overview_payload()
+
+
+@app.get("/api/v1/eval/bank")
+async def get_eval_bank():
+    """Lists all 10-Real / 10-Fake held-out evaluation media items and verified batch metrics."""
+    bank = {}
+    if MANIFEST_PATH.is_file():
+        bank = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    results = {}
+    if OUT_RESULTS.is_file():
+        results = json.loads(OUT_RESULTS.read_text(encoding="utf-8"))
+    return {"bank": bank, "results": results}
+
+
+@app.get("/api/v1/eval/sample/{modality}/{filename}")
+async def get_eval_sample_file(modality: str, filename: str):
+    """Serves a curated held-out evaluation sample safely."""
+    if modality not in {"image", "audio", "video", "fusion"}:
+        raise HTTPException(status_code=404, detail="Unknown evaluation modality.")
+    safe_name = Path(filename).name
+    target = EVAL_DIR / modality / safe_name
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail=f"Evaluation file {safe_name} not found.")
+    return FileResponse(target, filename=safe_name)
+
+
+@app.post("/api/v1/eval/run-batch")
+async def run_eval_batch(modality: str = "image"):
+    """Executes live 10-Real / 10-Fake batch evaluation for a single modality in worker pool."""
+    if modality not in {"image", "audio", "video", "fusion"}:
+        raise HTTPException(status_code=400, detail="Modality must be image, audio, video, or fusion.")
+    return await run_in_threadpool(evaluate_single_modality, modality)
 
 
 # =========================================================================

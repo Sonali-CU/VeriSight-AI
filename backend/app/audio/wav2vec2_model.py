@@ -4,20 +4,34 @@ Leverages torchaudio.pipelines.WAV2VEC2_BASE (94.3M parameters) for raw-waveform
 phonetic representation and neural vocoder synthetic speech detection.
 """
 
+from pathlib import Path
 from typing import Dict, Any, Tuple, Optional
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torchaudio
 
+DEFAULT_W2V2_HEAD_PATH = (
+    Path(__file__).resolve().parents[3]
+    / "models"
+    / "audio"
+    / "verisight_wav2vec2_head.pth"
+)
+
 
 class Wav2Vec2AudioDetector(nn.Module):
     """
     Self-Supervised Acoustic Deepfake Classifier combining a frozen
-    Wav2Vec 2.0 encoder with statistical pooling and forensic prosody analysis.
+    Wav2Vec 2.0 encoder with statistical pooling, supervised ASVspoof 2019 LA
+    head weights, and forensic vocoder prosody analysis.
     """
 
-    def __init__(self, device: Optional[torch.device] = None, freeze_encoder: bool = True):
+    def __init__(
+        self,
+        device: Optional[torch.device] = None,
+        freeze_encoder: bool = True,
+        head_checkpoint: Optional[Path] = DEFAULT_W2V2_HEAD_PATH,
+    ):
         super().__init__()
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.bundle = torchaudio.pipelines.WAV2VEC2_BASE
@@ -33,19 +47,27 @@ class Wav2Vec2AudioDetector(nn.Module):
         self.embed_dim = 768
         self.pooled_dim = self.embed_dim * 2  # Mean + Std pooling = 1536
 
-        # Classification / scoring projection head
+        # Classification projection head matching trained ASVspoof2019 LA checkpoint
         self.classifier = nn.Sequential(
             nn.Linear(self.pooled_dim, 256),
             nn.LayerNorm(256),
             nn.ReLU(inplace=True),
-            nn.Dropout(0.30),
+            nn.Dropout(0.35),
             nn.Linear(256, 64),
             nn.ReLU(inplace=True),
             nn.Linear(64, 2)
         ).to(self.device)
 
-        # Initialize head weights with deterministic orthogonal projection
-        self._init_head()
+        self.head_trained = False
+        if head_checkpoint is not None and Path(head_checkpoint).is_file():
+            ckpt = torch.load(head_checkpoint, map_location=self.device, weights_only=False)
+            state = ckpt.get("state_dict", ckpt)
+            self.classifier.load_state_dict(state)
+            self.classifier.eval()
+            self.head_trained = True
+        else:
+            # Fallback deterministic orthogonal initialization if no trained head exists
+            self._init_head()
 
     def _init_head(self):
         """Orthogonal initialization for stable feature projection."""
@@ -143,8 +165,12 @@ class Wav2Vec2AudioDetector(nn.Module):
 
         telemetry = self.analyze_vocoder_telemetry(frames)
 
-        # Calibrated blend with vocoder temporal telemetry
-        calibrated_spoof = float(0.70 * spoof_prob + 0.30 * telemetry["synthetic_vocoder_indicator"])
+        # Weight trained ASVspoof classification head predominantly (90%) when loaded
+        head_weight = 0.90 if self.head_trained else 0.70
+        calibrated_spoof = float(
+            head_weight * spoof_prob
+            + (1.0 - head_weight) * telemetry["synthetic_vocoder_indicator"]
+        )
         calibrated_bonafide = float(1.0 - calibrated_spoof)
 
         verdict = "SPOOF-LIKE" if calibrated_spoof >= 0.50 else "REAL-LIKE"
@@ -154,6 +180,7 @@ class Wav2Vec2AudioDetector(nn.Module):
             "real_probability": round(calibrated_bonafide, 5),
             "verdict": verdict,
             "raw_classifier_spoof": round(spoof_prob, 5),
+            "head_trained": self.head_trained,
             "vocoder_telemetry": telemetry,
             "latent_frame_count": frames.size(1),
             "embedding_dimension": self.embed_dim,

@@ -91,11 +91,52 @@ export default function ImageForensicView({ result, previewUrl }: ImageForensicV
         )}
       </div>
 
-      <div className="forensic-explanation-box">
+      {result.frequency_telemetry && (
+        <div className="telemetry-micro-grid">
+          <div className="telemetry-micro-cell">
+            <div className="t-label">2D FFT Spectral Ratio</div>
+            <div className="t-val" style={{ color: result.frequency_telemetry.spectral_ratio > 0.72 ? '#fb7185' : '#34d399' }}>
+              {result.frequency_telemetry.spectral_ratio.toFixed(3)}
+            </div>
+          </div>
+          <div className="telemetry-micro-cell">
+            <div className="t-label">Azimuthal 1/f Slope</div>
+            <div className="t-val">
+              {result.frequency_telemetry.radial_decay_slope !== undefined ? `${result.frequency_telemetry.radial_decay_slope.toFixed(1)} dB` : 'N/A'}
+            </div>
+          </div>
+          <div className="telemetry-micro-cell">
+            <div className="t-label">Checkerboard Excess</div>
+            <div className="t-val">
+              {result.frequency_telemetry.checkerboard_score.toFixed(3)}
+            </div>
+          </div>
+          <div className="telemetry-micro-cell">
+            <div className="t-label">Synthetic Texture Signal</div>
+            <div className="t-val" style={{ color: (result.specialist_scores?.genai_diffusion ?? 0) >= 0.5 ? '#e879f9' : '#34d399' }}>
+              {result.specialist_scores ? `${(result.specialist_scores.genai_diffusion * 100).toFixed(1)}%` : 'N/A'}
+            </div>
+          </div>
+          <div className="telemetry-micro-cell">
+            <div className="t-label">Facial Boundary Signal</div>
+            <div className="t-val" style={{ color: (result.specialist_scores?.ffpp_facial_deepfake ?? 0) >= 0.5 ? '#f87171' : '#34d399' }}>
+              {result.specialist_scores ? `${(result.specialist_scores.ffpp_facial_deepfake * 100).toFixed(1)}%` : 'N/A'}
+            </div>
+          </div>
+          <div className="telemetry-micro-cell">
+            <div className="t-label">SRM Sensor Residual</div>
+            <div className="t-val">
+              {result.frequency_telemetry.srm_residual_std !== undefined ? result.frequency_telemetry.srm_residual_std.toFixed(4) : 'N/A'}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="forensic-explanation-box" style={{ marginTop: '8px' }}>
         <Shield size={16} className="text-cyan inline mr-2" />
         <span className="text-xs text-muted">
-          Grad-CAM highlights discriminative feature activations in the final convolutional layer of EfficientNet-B0.
-          Warm red/yellow zones represent regions driving the classification verdict (e.g. facial boundary warping, synthetic blending edges, or texture anomalies).
+          {result.why_classified ||
+            'Visual attention saliency highlights key facial and texture regions inspected alongside 2D spatial frequency and sensor noise telemetry.'}
         </span>
       </div>
     </div>

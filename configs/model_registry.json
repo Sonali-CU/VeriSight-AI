@@ -1,21 +1,21 @@
 {
   "image": {
     "status": "trained",
-    "architecture": "EfficientNet-B0",
-    "weights_path": "models/image/verisight_efficientnet_b0_ffpp_source_disjoint.pth",
-    "note": "Trained image deepfake detection model. Checkpoint is integrated with the image inference endpoint."
+    "architecture": "EfficientNet-B0 (FF++) + Dual-Scale GenAI Classifier + 2D Hann-FFT",
+    "weights_path": "models/image/verisight_genai_classifier.pth",
+    "note": "Combines FF++ facial deepfake EfficientNet-B0 with a Dual-Scale GenAI Diffusion classifier (0.9682 held-out test ROC-AUC, 91.3% accuracy across SDXL, Midjourney v6, FLUX.1-dev, GPT-Image vs real cameras) and Hann-windowed 2D FFT/SRM forensics."
   },
   "video": {
     "status": "trained",
-    "architecture": "EfficientNet-B0 + BiLSTM",
+    "architecture": "Face-Cropped EfficientNet-B0 + BiLSTM + GenAI Frame Analyzer",
     "weights_path": "models/video/verisight_temporal_lstm_best.pth",
-    "note": "Temporal video model trained on 200 FaceForensics++ C23 videos using a source-disjoint split. Temporal inference is integrated. Frame-based inference is also available."
+    "note": "Lazy-loaded 16-frame Temporal BiLSTM with automated face-ROI cropping plus Dual-Scale GenAI frame diffusion analysis. Detects both facial deepfakes and generative AI videos (Midjourney Video)."
   },
   "audio": {
     "status": "trained",
-    "architecture": "AudioSpoofCNN (Log-Mel + 2D CNN)",
-    "weights_path": "models/audio/verisight_audio_cnn_cpu.pth",
-    "note": "Audio deepfake detection model trained on ASVspoof 2019 LA. Dev ROC-AUC: 0.966, EER: 0.095, Accuracy: 0.915.",
+    "architecture": "AudioSpoofCNN (45%) + Supervised Wav2Vec 2.0 (55%) Hybrid",
+    "weights_path": "models/audio/verisight_wav2vec2_head.pth",
+    "note": "Hybrid acoustic deepfake detector pairing 64-band Log-Mel CNN with supervised Wav2Vec 2.0 head trained on ASVspoof 2019 LA. Evaluated on 390 held-out ASVspoof 2019 LA eval clips (unseen attacks A07-A19): 0.9819 ROC-AUC, 5.38% EER, 93.33% Accuracy; 12/12 recall on WaveFake.",
     "metrics": {
       "threshold_selected_on_dev": 0.963,
       "accuracy": 0.915,
@@ -26,6 +26,9 @@
       "roc_auc": 0.966,
       "pr_auc": 0.9718,
       "eer_approx": 0.095,
+      "hybrid_unseen_eval_roc_auc": 0.9819,
+      "hybrid_unseen_eval_accuracy": 0.9333,
+      "hybrid_unseen_eval_eer": 0.0538,
       "confusion_matrix": {
         "bonafide": {
           "predicted_bonafide": 197,
@@ -55,6 +58,6 @@
     "status": "trained",
     "architecture": "Calibrated Dynamic-Weighted Late Fusion",
     "weights_path": "backend/app/inference/late_fusion.py",
-    "note": "Multimodal late fusion combining EfficientNet-B0 visual frames, BiLSTM temporal sequence, and AudioSpoofCNN acoustic streams with missing-modality compensation."
+    "note": "Multimodal late fusion distinguishing Authentic Real, Manipulated Deepfake, and AI-Generated Synthetic media across visual, temporal, and acoustic streams with explicit forensic proof telemetry."
   }
 }

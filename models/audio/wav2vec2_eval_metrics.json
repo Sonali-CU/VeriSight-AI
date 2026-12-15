@@ -1,0 +1,99 @@
+{
+  "model": "Wav2Vec 2.0 Base (Frozen 94.3M) + Trained Linear/MLP Classification Head",
+  "dataset": "ASVspoof 2019 Logical Access (Speaker & Unseen-Attack Split)",
+  "best_epoch": 31,
+  "train_samples": 600,
+  "dev_samples": 240,
+  "eval_unseen_samples": 390,
+  "dev_metrics": {
+    "threshold": 0.6385,
+    "accuracy": 0.9,
+    "balanced_accuracy": 0.9,
+    "f1_spoof": 0.8966,
+    "roc_auc": 0.9624,
+    "eer": 0.1042
+  },
+  "eval_unseen_at_0.50": {
+    "threshold": 0.5,
+    "accuracy": 0.8615,
+    "balanced_accuracy": 0.8615,
+    "f1_spoof": 0.8483,
+    "roc_auc": 0.9611,
+    "eer": 0.1154
+  },
+  "eval_unseen_at_dev_threshold": {
+    "threshold": 0.6385,
+    "accuracy": 0.8564,
+    "balanced_accuracy": 0.8564,
+    "f1_spoof": 0.8372,
+    "roc_auc": 0.9611,
+    "eer": 0.1154
+  },
+  "eval_per_unseen_attack": {
+    "A07": {
+      "count": 15,
+      "mean_spoof_prob": 0.4635,
+      "recall_at_0.5": 0.4667
+    },
+    "A08": {
+      "count": 15,
+      "mean_spoof_prob": 0.945,
+      "recall_at_0.5": 1.0
+    },
+    "A09": {
+      "count": 15,
+      "mean_spoof_prob": 0.8022,
+      "recall_at_0.5": 0.9333
+    },
+    "A10": {
+      "count": 15,
+      "mean_spoof_prob": 0.4388,
+      "recall_at_0.5": 0.4667
+    },
+    "A11": {
+      "count": 15,
+      "mean_spoof_prob": 0.9367,
+      "recall_at_0.5": 1.0
+    },
+    "A12": {
+      "count": 15,
+      "mean_spoof_prob": 0.7135,
+      "recall_at_0.5": 0.6667
+    },
+    "A13": {
+      "count": 15,
+      "mean_spoof_prob": 0.9701,
+      "recall_at_0.5": 1.0
+    },
+    "A14": {
+      "count": 15,
+      "mean_spoof_prob": 0.9316,
+      "recall_at_0.5": 1.0
+    },
+    "A15": {
+      "count": 15,
+      "mean_spoof_prob": 0.5844,
+      "recall_at_0.5": 0.6
+    },
+    "A16": {
+      "count": 15,
+      "mean_spoof_prob": 0.7167,
+      "recall_at_0.5": 0.7333
+    },
+    "A17": {
+      "count": 15,
+      "mean_spoof_prob": 0.8331,
+      "recall_at_0.5": 0.8667
+    },
+    "A18": {
+      "count": 15,
+      "mean_spoof_prob": 0.8239,
+      "recall_at_0.5": 0.8667
+    },
+    "A19": {
+      "count": 15,
+      "mean_spoof_prob": 0.5223,
+      "recall_at_0.5": 0.4667
+    }
+  }
+}

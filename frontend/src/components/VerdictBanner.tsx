@@ -58,7 +58,7 @@ export default function VerdictBanner({
         <div className="verdict-confidence-badge">
           <span className="confidence-label">DETECTION CONFIDENCE</span>
           <span className="confidence-value">{(confidence * 100).toFixed(1)}%</span>
-          <small className="cyber-mono text-muted">MODEL: {modelName || 'VeriSight Neural Engine'}</small>
+          <small className="cyber-mono text-muted">CHANNEL: {modelName || 'VeriSight Forensic Engine'}</small>
         </div>
       </div>
 

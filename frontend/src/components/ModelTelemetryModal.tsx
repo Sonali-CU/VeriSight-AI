@@ -167,7 +167,7 @@ export default function ModelTelemetryModal({
                         </tr>
                       </thead>
                       <tbody>
-                        {history.map((h) => (
+                        {history.map((h: any) => (
                           <tr key={h.epoch}>
                             <td className="cyber-mono font-bold">#{h.epoch}</td>
                             <td>{h.train_loss.toFixed(4)}</td>

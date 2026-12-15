@@ -95,7 +95,7 @@ export default function ForensicGuideModal({ isOpen, onClose }: ForensicGuideMod
                     <span className="cyber-mono text-xs text-muted">Deep Neural Scan</span>
                   </div>
                   <p className="text-xs text-muted mt-1">
-                    <strong>What it does:</strong> Feeds the media stream into the active deep learning detector (Spatial CNN + 2D FFT, Temporal BiLSTM, or Dual-Domain Audio Ensemble) to calculate fake/real probability distributions.
+                    <strong>What it does:</strong> Routes the media file through our backend forensic pipeline (spatial frequency scan, temporal motion coherence, or dual-domain acoustic checks) to compute evidence for both authenticity and synthetic manipulation.
                   </p>
                   <p className="text-xs text-cyan mt-1">
                     <strong>Value:</strong> Produces actionable deepfake risk scores, Grad-CAM heatmaps, and acoustic telemetry.
@@ -156,7 +156,7 @@ export default function ForensicGuideModal({ isOpen, onClose }: ForensicGuideMod
                   <div className="spec-callout mt-2">
                     <strong className="text-lime text-xs">How to Spot an AI Voice Clone:</strong>
                     <p className="text-xs text-muted mt-1">
-                      Authentic human vocal tracts produce rich, organic harmonic overtones extending smoothly beyond 4 kHz. Neural vocoders (HiFi-GAN, WaveGlow, ElevenLabs) leave a sharp artificial energy drop-off above 4 kHz, phase voids, and rigid, robotic harmonic ridges visible on this surface.
+                      Authentic human vocal tracts produce rich, organic harmonic overtones extending smoothly beyond 4 kHz. Neural speech vocoders often leave a sharp artificial energy drop-off above 4 kHz, phase voids, and rigid harmonic ridges visible on this surface.
                     </p>
                   </div>
                 </div>
@@ -167,7 +167,7 @@ export default function ForensicGuideModal({ isOpen, onClose }: ForensicGuideMod
                     <span className="cyber-mono text-xs text-muted">Frequency Distribution</span>
                   </div>
                   <p className="text-xs text-muted mt-1">
-                    <strong>What it does:</strong> Displays the normalized Log-Mel spectrogram fed into AudioSpoofCNN. Color intensity tracks acoustic energy density across time steps.
+                    <strong>What it does:</strong> Displays the normalized Log-Mel spectrogram inspected by the acoustic frequency analyzer. Color intensity tracks acoustic energy density across time steps.
                   </p>
                 </div>
 
@@ -177,17 +177,17 @@ export default function ForensicGuideModal({ isOpen, onClose }: ForensicGuideMod
                     <span className="cyber-mono text-xs text-muted">Frequency Domain GenAI Flag</span>
                   </div>
                   <p className="text-xs text-muted mt-1">
-                    <strong>What it does:</strong> Performs Fast Fourier Transform on pixel matrices. Natural camera photographs follow a smooth 1/f power-law decay. Diffusion models (Midjourney, DALL-E) introduce high-frequency periodic lattice spikes.
+                    <strong>What it does:</strong> Performs Fast Fourier Transform on pixel matrices. Natural camera photographs follow a smooth 1/f power-law decay. Diffusion generators introduce high-frequency periodic lattice spikes.
                   </p>
                 </div>
 
                 <div className="guide-item">
                   <div className="guide-item-header">
-                    <span className="guide-chip purple">TEMPORAL BiLSTM SEQUENCE CURVE</span>
+                    <span className="guide-chip purple">TEMPORAL SEQUENCE STABILITY CURVE</span>
                     <span className="cyber-mono text-xs text-muted">16-Frame Stability</span>
                   </div>
                   <p className="text-xs text-muted mt-1">
-                    <strong>What it does:</strong> Tracks inter-frame feature variance over 16 video frames. FaceSwap and DeepFaceLab leave sudden frame-to-frame boundary jitter and flickering.
+                    <strong>What it does:</strong> Tracks inter-frame feature variance over 16 video frames. Face-swap manipulation leaves sudden frame-to-frame boundary jitter and flickering.
                   </p>
                 </div>
 
@@ -204,27 +204,27 @@ export default function ForensicGuideModal({ isOpen, onClose }: ForensicGuideMod
             </div>
           )}
 
-          {/* 3. Neural Architectures */}
+          {/* 3. Pipeline Stages */}
           {activeCategory === 'models' && (
             <div className="guide-section">
-              <h3 className="guide-subtitle">MULTIMODAL NEURAL ARCHITECTURES</h3>
+              <h3 className="guide-subtitle">MULTIMODAL ANALYSIS STAGES</h3>
               <div className="guide-grid">
                 <div className="guide-item">
-                  <strong className="text-white text-xs">1. Spatial Image Forensics (EfficientNet-B0 + 2D FFT)</strong>
+                  <strong className="text-white text-xs">1. Spatial Image Forensics (Texture &amp; 2D FFT)</strong>
                   <p className="text-xs text-muted mt-1">
-                    Identifies boundary blending seams, eye distortion, and GAN pixel grids. Dual-domain FFT detects full-frame generative AI synthesis.
+                    Identifies boundary blending seams, eye distortion, and synthetic pixel grids. Dual-domain FFT detects full-frame generative synthesis.
                   </p>
                 </div>
                 <div className="guide-item">
-                  <strong className="text-white text-xs">2. Temporal Video Forensics (BiLSTM 16-Frame)</strong>
+                  <strong className="text-white text-xs">2. Temporal Video Forensics (16-Frame Sequence)</strong>
                   <p className="text-xs text-muted mt-1">
-                    Margin-expanded (+25%) face cropper standardizes 224x224 crops. Bidirectional LSTM analyzes temporal coherence across consecutive frames.
+                    Margin-expanded (+25%) face cropper standardizes tracked facial frames while checking temporal coherence across consecutive timestamps.
                   </p>
                 </div>
                 <div className="guide-item">
-                  <strong className="text-white text-xs">3. Acoustic Ensemble (AudioSpoofCNN + Wav2Vec 2.0 Base)</strong>
+                  <strong className="text-white text-xs">3. Dual-Domain Acoustic Analysis (Frequency + Flow)</strong>
                   <p className="text-xs text-muted mt-1">
-                    Hybrid combination: 64-band Log-Mel CNN captures frequency artifacts, while 94.3M-parameter Wav2Vec 2.0 transformer analyzes raw waveforms for vocoder stillness and phoneme transitions.
+                    Hybrid evaluation: 64-band frequency scanning captures spectral voids while temporal speech modeling inspects raw waveforms for vocoder stillness.
                   </p>
                 </div>
                 <div className="guide-item">

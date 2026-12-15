@@ -219,25 +219,28 @@ export default function AudioForensicView({ result, audioUrl }: AudioForensicVie
           <strong className="text-lime">Color (Energy Amplitude):</strong> Dark Indigo (-80 dB noise floor) to Neon Green (peak resonance).
         </p>
         <p className="text-xs text-muted mt-1">
-          <strong className="text-white">Forensic Signature:</strong> Authentic human speech exhibits continuous organic formant harmonics up to 8 kHz. Neural speech vocoders (HiFi-GAN, WaveGlow, ElevenLabs) produce unnatural high-frequency energy cutoffs above 4 kHz, phase voids, and rigid synthetic stillness.
+          <strong className="text-white">Forensic Signature:</strong> Authentic human speech exhibits continuous organic formant harmonics up to 8 kHz. Synthetic speech vocoders often produce unnatural high-frequency energy cutoffs above 4 kHz, phase voids, and rigid spectral stillness.
         </p>
       </div>
 
-      {/* Dual-Domain Acoustic Ensemble Breakdown (CNN + Wav2Vec 2.0) */}
-      {result.modality_breakdown && (
+      {/* Dual-Domain Acoustic Ensemble Breakdown */}
+      {result.modality_breakdown && (() => {
+        const wCnn = Math.round((result.ensemble_weights?.logmel_cnn ?? 0.45) * 100);
+        const wWave = Math.round((result.ensemble_weights?.wav2vec2 ?? 0.55) * 100);
+        return (
         <div className="hybrid-acoustic-breakdown-card">
           <div className="flex items-center justify-between mb-2">
             <span className="cyber-mono text-xs font-bold text-white flex items-center gap-1">
-              <Cpu size={14} className="text-cyan" /> DUAL-DOMAIN HYBRID ACOUSTIC ENSEMBLE
+              <Cpu size={14} className="text-cyan" /> DUAL-DOMAIN ACOUSTIC CONSISTENCY BREAKDOWN
             </span>
-            <span className="cyber-badge-glow">EQUAL 50/50 BLEND</span>
+            <span className="cyber-badge-glow">{wCnn}/{wWave} CALIBRATED BLEND</span>
           </div>
 
           <div className="hybrid-models-grid">
             <div className="hybrid-model-box">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-semibold text-white">1. Log-Mel 2D-CNN (Frequency)</span>
-                <span className="cyber-mono text-xs text-cyan">Weight: 50%</span>
+                <span className="text-xs font-semibold text-white">1. Frequency &amp; Formant Analysis</span>
+                <span className="cyber-mono text-xs text-cyan">Weight: {wCnn}%</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-base font-bold text-white">
@@ -245,13 +248,13 @@ export default function AudioForensicView({ result, audioUrl }: AudioForensicVie
                 </span>
                 <span className="text-xs text-muted">Spoof Probability (Threshold: {result.modality_breakdown.logmel_cnn?.model_threshold ?? 0.963})</span>
               </div>
-              <span className="text-xs text-muted mt-1 block">Catches spectral boundary clipping & high-frequency voids.</span>
+              <span className="text-xs text-muted mt-1 block">Catches spectral boundary clipping &amp; high-frequency voids.</span>
             </div>
 
             <div className="hybrid-model-box">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-xs font-semibold text-white">2. Wav2Vec 2.0 Base (Self-Supervised)</span>
-                <span className="cyber-mono text-xs text-magenta">Weight: 50%</span>
+                <span className="text-xs font-semibold text-white">2. Temporal Speech Frame Flow</span>
+                <span className="cyber-mono text-xs text-magenta">Weight: {wWave}%</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-base font-bold text-white">
@@ -270,7 +273,8 @@ export default function AudioForensicView({ result, audioUrl }: AudioForensicVie
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Acoustic Telemetry Metrics Grid */}
       <div className="acoustic-telemetry-grid">

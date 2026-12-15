@@ -1,8 +1,0 @@
-VeriSight AI v2.2 - Live Public HTTPS Demo URL
-======================================================
-https://happening-silver-breed-cache.trycloudflare.com
-
-- CA Signed SSL (Valid Cloudflare Certificate)
-- Accessible from any phone, laptop, or remote network
-- Zero "Not secure" warnings
-- Local URL on host laptop: http://localhost:8000

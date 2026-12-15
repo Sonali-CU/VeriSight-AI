@@ -20,6 +20,7 @@ runtime/bin/
 runtime/uploads/
 models/audio/cache/
 models/**/cache/
+data/realistic_eval/
 .idea/
 forensics_output/
 *.mp4
@@ -37,3 +38,5 @@ demo_samples/**
 .DS_Store
 Thumbs.db
 
+
+PUBLIC_DEMO_URL.txt

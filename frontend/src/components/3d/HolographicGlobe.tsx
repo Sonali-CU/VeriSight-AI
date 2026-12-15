@@ -345,10 +345,10 @@ export default function HolographicGlobe({ onSelectModality, onExploreTech }: Ho
             <Eye size={13} className="text-cyan" />
             <span className="indicator-title">IMAGE FORENSICS</span>
           </div>
-          <div className="indicator-desc">Spatial CNN & 2D FFT Radial Decay</div>
+          <div className="indicator-desc">Spatial Texture &amp; Spectral Decay</div>
           <div className="indicator-meta">
-            <span className="badge-micro cyan">91.8% Val AUC</span>
-            <span className="badge-micro muted">Grad-CAM Ready</span>
+            <span className="badge-micro cyan">95% Eval Bank Acc</span>
+            <span className="badge-micro muted">Saliency Ready</span>
           </div>
         </div>
 
@@ -364,10 +364,10 @@ export default function HolographicGlobe({ onSelectModality, onExploreTech }: Ho
             <Volume2 size={13} className="text-violet" />
             <span className="indicator-title">AUDIO FORENSICS</span>
           </div>
-          <div className="indicator-desc">AudioSpoofCNN + Wav2Vec 2.0 Hybrid</div>
+          <div className="indicator-desc">Harmonic &amp; Waveform Transitions</div>
           <div className="indicator-meta">
-            <span className="badge-micro violet">96.6% Dev AUC</span>
-            <span className="badge-micro muted">9.5% EER</span>
+            <span className="badge-micro violet">Spectral + Phase</span>
+            <span className="badge-micro muted">Vocoder Probe</span>
           </div>
         </div>
 
@@ -383,10 +383,10 @@ export default function HolographicGlobe({ onSelectModality, onExploreTech }: Ho
             <Film size={13} className="text-magenta" />
             <span className="indicator-title">VIDEO TEMPORAL</span>
           </div>
-          <div className="indicator-desc">16-Frame EfficientNet + BiLSTM</div>
+          <div className="indicator-desc">16-Frame Motion &amp; Eye-Blink Scan</div>
           <div className="indicator-meta">
-            <span className="badge-micro magenta">98.4% Test AUC</span>
-            <span className="badge-micro muted">93.8% Acc</span>
+            <span className="badge-micro magenta">Temporal Drift</span>
+            <span className="badge-micro muted">Frame Sampling</span>
           </div>
         </div>
 

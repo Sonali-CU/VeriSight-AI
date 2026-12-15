@@ -1,3 +1,6 @@
+export type Modality = 'image' | 'audio' | 'video' | 'fusion';
+export type AudioMetricsResponse = Record<string, any>;
+
 export type Health = {
   status: string;
   service: string;
@@ -25,6 +28,19 @@ export type InspectResult = {
   upload_id: string;
 };
 
+export type ClassificationCategory =
+  | 'AUTHENTIC_REAL'
+  | 'FACIAL_DEEPFAKE'
+  | 'AI_GENERATED'
+  | 'INCONCLUSIVE';
+
+export type ForensicReason = {
+  signal: string;
+  value: string;
+  status: 'normal' | 'anomaly' | 'borderline';
+  detail: string;
+};
+
 export type FrameResult = {
   frame_number: number;
   prediction: string;
@@ -34,6 +50,7 @@ export type FrameResult = {
 
 export type AudioPredictionResult = {
   verdict: 'REAL-LIKE' | 'SPOOF-LIKE' | 'INCONCLUSIVE';
+  classification_category?: ClassificationCategory;
   prediction: 'real' | 'fake' | 'inconclusive';
   risk_level: 'LOW' | 'MODERATE' | 'HIGH';
   spoof_probability: number;
@@ -41,6 +58,12 @@ export type AudioPredictionResult = {
   confidence: number;
   decision_threshold: number;
   sha256: string;
+  why_classified?: string;
+  forensic_reasons?: ForensicReason[];
+  real_evidence?: ForensicReason[];
+  fake_evidence?: ForensicReason[];
+  technical_explanation?: string;
+  layman_explanation?: string;
   metadata: {
     format: string;
     subtype: string;
@@ -55,6 +78,7 @@ export type AudioPredictionResult = {
     rms: number;
     zero_crossing_rate: number;
     spectral_centroid_approx_hz: number;
+    high_band_energy_ratio?: number;
   };
   spectrogram_preview: {
     shape: [number, number];
@@ -90,9 +114,20 @@ export type AudioPredictionResult = {
 
 export type VideoPredictionResult = {
   prediction: string;
+  verdict?: 'REAL-LIKE' | 'SPOOF-LIKE' | 'INCONCLUSIVE';
+  classification_category?: ClassificationCategory;
   real_probability: number;
   fake_probability: number;
   confidence?: number;
+  temporal_deepfake_probability?: number;
+  genai_probability?: number;
+  ffpp_fake_probability?: number;
+  why_classified?: string;
+  forensic_reasons?: ForensicReason[];
+  real_evidence?: ForensicReason[];
+  fake_evidence?: ForensicReason[];
+  technical_explanation?: string;
+  layman_explanation?: string;
   model: string;
   analysis_method?: string;
   total_video_frames?: number;
@@ -104,6 +139,8 @@ export type VideoPredictionResult = {
 
 export type ImagePredictionResult = {
   prediction: string;
+  verdict?: 'REAL-LIKE' | 'SPOOF-LIKE' | 'INCONCLUSIVE';
+  classification_category?: ClassificationCategory;
   real_probability: number;
   fake_probability: number;
   confidence?: number;
@@ -111,14 +148,45 @@ export type ImagePredictionResult = {
   input_size?: number;
   explanation_method?: string;
   gradcam_overlay?: string;
+  artifact_classification?: string;
+  why_classified?: string;
+  forensic_reasons?: ForensicReason[];
+  real_evidence?: ForensicReason[];
+  fake_evidence?: ForensicReason[];
+  technical_explanation?: string;
+  layman_explanation?: string;
+  specialist_scores?: {
+    ffpp_facial_deepfake: number;
+    genai_diffusion: number;
+    raw_genai_model?: number | null;
+    face_detected: boolean;
+  };
+  frequency_telemetry?: {
+    spectral_ratio: number;
+    radial_decay_slope?: number;
+    checkerboard_score: number;
+    high_freq_energy: number;
+    srm_residual_std?: number;
+    srm_kurtosis?: number;
+    rgb_noise_corr?: number;
+    chroma_hf_ratio?: number;
+    has_genai_frequency_anomaly?: boolean;
+  };
 };
 
 export type FusionPredictionResult = {
   verdict: 'REAL-LIKE' | 'SPOOF-LIKE' | 'INCONCLUSIVE';
+  classification_category?: ClassificationCategory;
   composite_spoof_probability: number;
   composite_real_probability: number;
   confidence: number;
   sha256: string;
+  why_classified?: string;
+  forensic_reasons?: ForensicReason[];
+  real_evidence?: ForensicReason[];
+  fake_evidence?: ForensicReason[];
+  technical_explanation?: string;
+  layman_explanation?: string;
   effective_weights: Record<string, number>;
   modality_scores: {
     visual_frame: number;
@@ -139,40 +207,59 @@ export type PredictionResponse = {
   result: ImagePredictionResult & VideoPredictionResult & AudioPredictionResult & FusionPredictionResult;
 };
 
-export type AudioMetrics = {
-  threshold_selected_on_dev: number;
-  accuracy: number;
-  balanced_accuracy: number;
-  precision_spoof: number;
-  recall_spoof: number;
-  f1_spoof: number;
-  roc_auc: number;
-  pr_auc: number;
-  eer_approx: number;
-  confusion_matrix: {
-    bonafide: { predicted_bonafide: number; predicted_spoof: number };
-    spoof: { predicted_bonafide: number; predicted_spoof: number };
-  };
-  raw_confusion_matrix: number[][];
-  dev_loss: number;
-  dev_samples: number;
-  train_samples: number;
+export type EvalBankItem = {
+  id: string;
+  filename: string;
+  modality: 'image' | 'audio' | 'video' | 'fusion';
+  ground_truth: 'REAL' | 'FAKE';
+  expected_category: string;
+  title: string;
+  source: string;
+  has_audio?: boolean;
+  size_bytes: number;
 };
 
-export type AudioMetricsResponse = {
-  status: string;
-  model_name: string;
-  dataset: string;
-  architecture: string;
-  metrics: AudioMetrics;
-  history: Array<{
-    epoch: number;
-    train_loss: number;
-    dev_loss: number;
-    dev_auc: number;
-    elapsed_sec: number;
+export type EvalModalityResult = {
+  modality: string;
+  total: number;
+  real_count: number;
+  fake_count: number;
+  accuracy: number;
+  roc_auc: number | null;
+  confusion: { tp: number; tn: number; fp: number; fn: number };
+  elapsed_sec: number;
+  samples: Array<{
+    id: string;
+    filename: string;
+    title: string;
+    source: string;
+    ground_truth: 'REAL' | 'FAKE';
+    predicted_verdict: string;
+    predicted_category: string;
+    correct: boolean;
+    fake_score: number;
+    real_score: number;
+    layman_explanation: string;
   }>;
-  limitations: string[];
+};
+
+export type SystemOverview = {
+  project_title: string;
+  plain_language_how_it_works: string;
+  pipeline_stages: Array<{
+    stage: string;
+    layman_summary: string;
+    technical_details: string;
+  }>;
+  eval_bank_summary?: {
+    generated_at?: string;
+    modalities?: Record<string, EvalModalityResult>;
+  };
+  deepfake_eval_2024?: {
+    dataset: string;
+    status: string;
+    detail?: string;
+  };
 };
 
 export type AnalysisHistoryItem = {
