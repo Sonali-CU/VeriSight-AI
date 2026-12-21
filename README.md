@@ -206,15 +206,18 @@ Open **`http://127.0.0.1:8000`** in your browser (`http://127.0.0.1:8000/docs` f
 ### 2. Local Docker Container
 ```bash
 docker build -t verisight-ai .
-docker run -p 7860:7860 verisight-ai
+docker run -p 8080:8080 verisight-ai
 ```
-Open **`http://localhost:7860`**.
+Open **`http://localhost:8080`**.
 
-### 3. Deploy for Free on Hugging Face Spaces (Recommended — `2 vCPU`, `16 GB RAM`)
-Because VeriSight runs full PyTorch + `WAV2VEC2_BASE` (`>512 MB RAM` peak), `512 MB` free PaaS containers OOM during audio initialization. **Hugging Face Spaces (Docker CPU Basic)** provides `16 GB RAM` for free:
-1. Create a new Space on Hugging Face choosing **SDK: Docker** -> Hardware **CPU Basic (Free · 16 GB RAM)**.
-2. Prepend Hugging Face YAML header in your Space's `README.md` (`title: VeriSight AI`, `sdk: docker`, `app_port: 7860`) and push this repository (`Dockerfile`, `requirements-docker.txt`, `backend/`, `frontend/`, `models/`, `configs/`).
-3. Hugging Face automatically builds the Node 20 + Python 3.12 container and exposes a permanent HTTPS URL.
+### 3. Deploy Free 24/7 Without Any Credit Card (`Leapcell` — Up to `4 GB RAM`)
+Because VeriSight loads full `PyTorch + EfficientNet + BiLSTM + Wav2Vec 2.0` (`>512 MB RAM` peak), `512 MB` free PaaS containers OOM on audio/video inference and Hugging Face Docker Spaces now require HF PRO. **Leapcell** offers a **no-credit-card Hobby Free tier** supporting `Dockerfile` deployments up to `4 GB RAM` & `10 GB` image size:
+1. Push your repository to GitHub (`git push origin main`).
+2. Sign in with GitHub at **`https://leapcell.io`** → **Create Service** → select **`Sonali-CU/VeriSight-AI`**.
+3. Choose **Dockerfile** deployment (`Serving Port: 8080`, `Memory: 2048 MB` or `4096 MB`, read-only rootfs safe via `/tmp/verisight_uploads` and `/kaithhealth`).
+4. Once built, Leapcell assigns a permanent public HTTPS URL (`https://<service>.leapcell.app`) without requiring your laptop to stay running.
+
+*(Note: Alternatively, Hugging Face PRO accounts can deploy via `python deploy_hf_space.py` with `PORT=7860`.)*
 
 ---
 

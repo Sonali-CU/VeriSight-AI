@@ -29,14 +29,23 @@ forensics_output/
 *.tsbuildinfo
 processed/**
 !processed/**/.gitkeep
+
+# Exclude heavy experimental media except bundled 1-click quick demos for live UI tabs
 demo_samples/**
-!demo_samples/**/.gitkeep
+!demo_samples/
+!demo_samples/.gitkeep
+!demo_samples/01_Authentic_Human_Face.jpeg
+!demo_samples/02_Authentic_Human_Voice.flac
+!demo_samples/03_AI_Synthesized_Spoof_Voice.flac
+!demo_samples/05_Video_Deepfake_Investigation.mp4
+!demo_samples/06_Multimodal_Video_Sample.mp4
+!demo_samples/07_ChatGPT_AI_Render.png
+!demo_samples/08_Midjourney_AI_Video.mp4
+!demo_samples/AI_InstaInfluencer.png
 
 # Environment variables & local secrets
 .env
 .env.local
 .DS_Store
 Thumbs.db
-
-
 PUBLIC_DEMO_URL.txt

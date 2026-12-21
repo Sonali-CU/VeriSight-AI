@@ -61,7 +61,7 @@ async def api_status():
 
 
 @app.get("/health")
-
+@app.get("/kaithhealth")
 async def health():
     registry = read_registry()
 

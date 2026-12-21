@@ -12,9 +12,9 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TORCH_HOME=/app/.cache/torch \
-    MPLCONFIGDIR=/app/.cache/matplotlib \
-    VERISIGHT_UPLOAD_DIR=/app/runtime/uploads \
-    PORT=7860
+    MPLCONFIGDIR=/tmp/matplotlib \
+    VERISIGHT_UPLOAD_DIR=/tmp/verisight_uploads \
+    PORT=8080
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
@@ -45,6 +45,6 @@ COPY --chown=1000:1000 demo_samples/ ./demo_samples/
 COPY --chown=1000:1000 --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 USER 1000
-EXPOSE 7860
+EXPOSE 8080
 
-CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
+CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
