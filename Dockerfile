@@ -40,6 +40,7 @@ COPY --chown=1000:1000 configs/ ./configs/
 COPY --chown=1000:1000 dataset_manager/ ./dataset_manager/
 COPY --chown=1000:1000 models/ ./models/
 COPY --chown=1000:1000 data/ ./data/
+COPY --chown=1000:1000 demo_samples/ ./demo_samples/
 COPY --chown=1000:1000 --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 USER 1000
