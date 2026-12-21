@@ -31,7 +31,7 @@ def ensure_huggingface_hub():
 def build_space_readme() -> str:
     return """---
 title: VeriSight AI
-emoji: "🛡️"
+emoji: 🔍
 colorFrom: indigo
 colorTo: cyan
 sdk: docker

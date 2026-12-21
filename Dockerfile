@@ -28,7 +28,8 @@ RUN useradd -m -u 1000 verisight
 WORKDIR /app
 
 COPY requirements-docker.txt ./
-RUN pip install --no-cache-dir -r requirements-docker.txt
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision torchaudio && \
+    pip install --no-cache-dir -r requirements-docker.txt
 
 # Pre-cache frozen WAV2VEC2_BASE weights inside the image for instant cold-start audio scans
 RUN mkdir -p /app/.cache/torch /app/.cache/matplotlib /app/runtime/uploads && \
