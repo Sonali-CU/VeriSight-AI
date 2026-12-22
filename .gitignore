@@ -42,6 +42,9 @@ demo_samples/**
 !demo_samples/07_ChatGPT_AI_Render.png
 !demo_samples/08_Midjourney_AI_Video.mp4
 !demo_samples/AI_InstaInfluencer.png
+!data/eval_bank/audio/
+!data/eval_bank/audio/*.flac
+!data/eval_bank/audio/*.wav
 
 # Environment variables & local secrets
 .env

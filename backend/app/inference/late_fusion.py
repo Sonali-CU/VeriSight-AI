@@ -14,7 +14,7 @@ import soundfile as sf
 import torch
 
 from .image_detector import predict_image
-from .video_detector import predict_video
+from .video_detector import predict_video, predict_video_file
 from .temporal_video_detector import predict_temporal_video
 from .audio_detector import predict_audio, get_audio_detector
 from ..forensics.audio_preprocessing import probe_audio, extract_audio
@@ -97,10 +97,8 @@ class MultimodalLateFusionDetector:
         temporal_result = predict_temporal_video(video_path)
         temporal_spoof_prob = temporal_result.get("fake_probability", 0.5)
 
-        # 2. Frame-based Visual Detection
-        video_bytes = video_path.read_bytes()
-        frame_result = predict_video(video_bytes, video_path.name, max_frames=6)
-        del video_bytes
+        # 2. Frame-based Visual Detection directly from disk path (avoids duplicating MP4 bytes in RAM)
+        frame_result = predict_video_file(video_path, max_frames=6)
         gc.collect()
         visual_spoof_prob = frame_result.get("fake_probability", 0.5)
 

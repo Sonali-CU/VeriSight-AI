@@ -1,7 +1,10 @@
 
 import base64
+import gc
 from io import BytesIO
+import os
 from pathlib import Path
+import sys
 
 import cv2
 import numpy as np
@@ -14,6 +17,14 @@ from torchvision import models, transforms
 from ..config import PROJECT_ROOT
 from ..forensics.explainability import build_image_dual_evidence
 from ..forensics.genai_features import extract_texture_crop_pil, extract_visual_forensic_metrics
+
+
+def _ensure_numpy_pickle_compat() -> None:
+    """Bridges numpy._core / numpy.core module paths when loading cross-version checkpoints."""
+    if "numpy._core" not in sys.modules and hasattr(np, "core"):
+        sys.modules["numpy._core"] = np.core
+        if hasattr(np.core, "multiarray"):
+            sys.modules.setdefault("numpy._core.multiarray", np.core.multiarray)
 
 
 CHECKPOINT_PATH = (
@@ -46,10 +57,35 @@ _FACE_CASCADE = None
 def _get_face_cascade():
     global _FACE_CASCADE
     if _FACE_CASCADE is None:
-        _FACE_CASCADE = cv2.CascadeClassifier(
+        cascade = cv2.CascadeClassifier(
             cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
         )
-    return _FACE_CASCADE
+        _FACE_CASCADE = cascade if (cascade is not None and not cascade.empty()) else False
+    return _FACE_CASCADE if _FACE_CASCADE is not False else None
+
+
+def release_ffpp_model() -> None:
+    """Frees the cached FF++ EfficientNet-B0 classifier to keep RAM under 512 MB."""
+    global _MODEL, _TRANSFORM
+    _MODEL = None
+    _TRANSFORM = None
+    gc.collect()
+
+
+def release_genai_model() -> None:
+    """Frees the cached Dual-Scale GenAI backbone and head."""
+    global _GENAI_BACKBONE, _GENAI_TFM, _GENAI_HEAD, _GENAI_META
+    _GENAI_BACKBONE = None
+    _GENAI_TFM = None
+    _GENAI_HEAD = None
+    _GENAI_META = None
+    gc.collect()
+
+
+def release_image_models() -> None:
+    """Frees all cached image forensic models."""
+    release_ffpp_model()
+    release_genai_model()
 
 
 def detect_face_crop_if_small(pil_image: Image.Image) -> tuple[Image.Image, bool]:
@@ -58,12 +94,15 @@ def detect_face_crop_if_small(pil_image: Image.Image) -> tuple[Image.Image, bool
     returns a padded 1.45x face crop for the FaceForensics++ specialist.
     Close-up portraits are passed through unchanged.
     """
+    cascade = _get_face_cascade()
+    if cascade is None:
+        return pil_image, False
     rgb = np.asarray(pil_image.convert("RGB"))
     h, w = rgb.shape[:2]
     scale = min(1.0, 480.0 / max(1, max(h, w)))
     small = cv2.resize(rgb, (max(1, int(w * scale)), max(1, int(h * scale))))
     gray = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY)
-    faces = _get_face_cascade().detectMultiScale(
+    faces = cascade.detectMultiScale(
         gray, scaleFactor=1.1, minNeighbors=6, minSize=(28, 28)
     )
     if len(faces) == 0:
@@ -91,6 +130,7 @@ def load_genai_model():
     if not GENAI_CHECKPOINT_PATH.is_file():
         return None, None, None, None
 
+    _ensure_numpy_pickle_compat()
     ckpt = torch.load(GENAI_CHECKPOINT_PATH, map_location=DEVICE, weights_only=False)
     weights = models.EfficientNet_B0_Weights.IMAGENET1K_V1
     backbone = models.efficientnet_b0(weights=weights)
@@ -402,30 +442,30 @@ def _build_image_proof(
     return reasons, why
 
 
-def predict_image(image: Image.Image, include_gradcam: bool = True):
-    """Return real/fake probabilities, GenAI vs FaceSwap category, quantitative proof, and optional Grad-CAM."""
+def score_ffpp_image(image: Image.Image, include_gradcam: bool = False) -> tuple[float, bool, str | None]:
+    """Runs FaceForensics++ EfficientNet-B0 on an RGB PIL image with optional Grad-CAM overlay."""
     model, image_transform = load_image_model()
-
-    image = ImageOps.exif_transpose(image).convert("RGB")
-    face_crop, face_detected = detect_face_crop_if_small(image)
+    rgb_img = ImageOps.exif_transpose(image).convert("RGB")
+    face_crop, face_detected = detect_face_crop_if_small(rgb_img)
 
     tensor = image_transform(face_crop).unsqueeze(0).to(DEVICE)
-
-    # 1. FaceForensics++ Facial Manipulation CNN
     with torch.inference_mode():
         logits = model(tensor)
         probabilities = torch.softmax(logits, dim=1)[0]
 
-    ffpp_real = float(probabilities[0].item())
     ffpp_fake = float(probabilities[1].item())
+    gradcam_overlay = generate_gradcam(model, tensor, face_crop) if include_gradcam else None
+    del tensor, logits, probabilities
+    return ffpp_fake, face_detected, gradcam_overlay
 
-    # 2. Full Hann-windowed 2D FFT + SRM sensor-physics telemetry
-    full_metrics = extract_visual_forensic_metrics(image)
-    phys_vec = full_metrics.pop("feature_vector")
-    freq_data = full_metrics
 
-    # 3. Realistic Dual-Scale GenAI Specialist
-    genai_prob = score_genai_image(image, phys_vec=phys_vec)
+def combine_image_specialist_scores(
+    ffpp_fake: float,
+    genai_prob: float | None,
+    freq_data: dict,
+    face_detected: bool,
+) -> dict:
+    """Combines FF++ facial manipulation score with Dual-Scale GenAI & FFT guard calibration."""
     sr = freq_data["spectral_ratio"]
     slope = freq_data["radial_decay_slope"]
 
@@ -466,6 +506,49 @@ def predict_image(image: Image.Image, include_gradcam: bool = True):
         artifact_type = "AMBIGUOUS_SIGNAL (Manual Inspection Required)"
         verdict = "INCONCLUSIVE"
 
+    return {
+        "genai_effective": genai_effective,
+        "adjusted_fake_prob": adjusted_fake_prob,
+        "adjusted_real_prob": adjusted_real_prob,
+        "category": category,
+        "artifact_type": artifact_type,
+        "verdict": verdict,
+    }
+
+
+def predict_image(image: Image.Image, include_gradcam: bool = True, release_models: bool = True):
+    """Return real/fake probabilities, GenAI vs FaceSwap category, quantitative proof, and optional Grad-CAM."""
+    low_mem = os.getenv("VERISIGHT_LOW_MEM", "0") == "1"
+    rgb_image = ImageOps.exif_transpose(image).convert("RGB")
+
+    # 1. FaceForensics++ Facial Manipulation CNN (+ optional Grad-CAM before freeing FF++ backbone)
+    ffpp_fake, face_detected, gradcam_overlay = score_ffpp_image(rgb_image, include_gradcam=include_gradcam)
+    if low_mem and release_models:
+        release_ffpp_model()
+
+    # 2. Full Hann-windowed 2D FFT + SRM sensor-physics telemetry
+    full_metrics = extract_visual_forensic_metrics(rgb_image)
+    phys_vec = full_metrics.pop("feature_vector")
+    freq_data = full_metrics
+
+    # 3. Realistic Dual-Scale GenAI Specialist
+    genai_prob = score_genai_image(rgb_image, phys_vec=phys_vec)
+    if low_mem and release_models:
+        release_genai_model()
+
+    combined = combine_image_specialist_scores(
+        ffpp_fake=ffpp_fake,
+        genai_prob=genai_prob,
+        freq_data=freq_data,
+        face_detected=face_detected,
+    )
+    genai_effective = combined["genai_effective"]
+    adjusted_fake_prob = combined["adjusted_fake_prob"]
+    adjusted_real_prob = combined["adjusted_real_prob"]
+    category = combined["category"]
+    artifact_type = combined["artifact_type"]
+    verdict = combined["verdict"]
+
     forensic_reasons, why_classified = _build_image_proof(
         verdict=verdict,
         category=category,
@@ -483,8 +566,6 @@ def predict_image(image: Image.Image, include_gradcam: bool = True):
         freq_data=freq_data,
         face_detected=face_detected,
     )
-
-    gradcam_overlay = generate_gradcam(model, tensor, face_crop) if include_gradcam else None
 
     return {
         "prediction": "fake" if adjusted_fake_prob >= 0.5 else "real",

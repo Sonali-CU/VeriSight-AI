@@ -12,7 +12,7 @@ import torch.nn.functional as F
 import torchvision.models as models
 from PIL import Image
 
-from .image_detector import detect_face_crop_if_small, score_genai_image
+from .image_detector import detect_face_crop_if_small, release_genai_model, score_genai_image
 from ..forensics.explainability import build_video_dual_evidence
 from ..forensics.genai_features import extract_visual_forensic_metrics
 
@@ -273,21 +273,23 @@ def _extract_raw_and_cropped_frames(video_path):
 
         if face_detected and crop_pil.size != mid_pil.size:
             from .image_detector import _get_face_cascade
-            h, w = mid_rgb.shape[:2]
-            scale = min(1.0, 480.0 / max(1, max(h, w)))
-            small = cv2.resize(mid_rgb, (max(1, int(w * scale)), max(1, int(h * scale))))
-            faces = _get_face_cascade().detectMultiScale(
-                cv2.cvtColor(small, cv2.COLOR_RGB2GRAY), 1.1, 6, minSize=(28, 28)
-            )
-            if len(faces) > 0:
-                x, y, fw, fh = max(faces, key=lambda b: b[2] * b[3])
-                cx, cy = (x + fw / 2.0) / scale, (y + fh / 2.0) / scale
-                bw, bh = (fw * 1.45) / scale, (fh * 1.45) / scale
-                x0, y0 = max(0, int(cx - bw / 2.0)), max(0, int(cy - bh / 2.0))
-                x1, y1 = min(w, int(cx + bw / 2.0)), min(h, int(cy + bh / 2.0))
-                if (x1 - x0) >= 32 and (y1 - y0) >= 32:
-                    face_crop_applied = True
-                    crop_box = (y0, y1, x0, x1)
+            cascade = _get_face_cascade()
+            if cascade is not None:
+                h, w = mid_rgb.shape[:2]
+                scale = min(1.0, 480.0 / max(1, max(h, w)))
+                small = cv2.resize(mid_rgb, (max(1, int(w * scale)), max(1, int(h * scale))))
+                faces = cascade.detectMultiScale(
+                    cv2.cvtColor(small, cv2.COLOR_RGB2GRAY), 1.1, 6, minSize=(28, 28)
+                )
+                if len(faces) > 0:
+                    x, y, fw, fh = max(faces, key=lambda b: b[2] * b[3])
+                    cx, cy = (x + fw / 2.0) / scale, (y + fh / 2.0) / scale
+                    bw, bh = (fw * 1.45) / scale, (fh * 1.45) / scale
+                    x0, y0 = max(0, int(cx - bw / 2.0)), max(0, int(cy - bh / 2.0))
+                    x1, y1 = min(w, int(cx + bw / 2.0)), min(h, int(cy + bh / 2.0))
+                    if (x1 - x0) >= 32 and (y1 - y0) >= 32:
+                        face_crop_applied = True
+                        crop_box = (y0, y1, x0, x1)
 
         del mid_rgb, mid_pil, crop_pil, mid_bgr
 
@@ -365,6 +367,9 @@ def predict_temporal_video(video_path):
         temporal_df_prob = float(torch.sigmoid(logits).item())
 
     del x, frames
+    low_mem = os.getenv("VERISIGHT_LOW_MEM", "0") == "1"
+    if low_mem:
+        release_temporal_models()
 
     # Full-scene GenAI diffusion check on sampled raw keyframes
     genai_scores = []
@@ -378,6 +383,8 @@ def predict_temporal_video(video_path):
         if gp is not None:
             genai_scores.append(gp)
     del raw_rgb_frames
+    if low_mem:
+        release_genai_model()
 
     genai_prob = float(np.mean(genai_scores)) if genai_scores else 0.0
     mean_fft_ratio = float(np.mean(fft_ratios)) if fft_ratios else 0.6
@@ -470,9 +477,6 @@ def predict_temporal_video(video_path):
         face_detected=face_detected,
         frames_count=SEQUENCE_LENGTH,
     )
-
-    if os.getenv("VERISIGHT_LOW_MEM", "0") == "1":
-        release_temporal_models()
 
     return {
         "prediction": prediction,

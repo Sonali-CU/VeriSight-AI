@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 import hashlib
 import json
+import traceback
 import aiofiles
 import soundfile as sf
 
@@ -26,6 +27,14 @@ def _tune_low_mem_threads():
     if os.getenv("VERISIGHT_LOW_MEM", "0") == "1":
         import torch
         torch.set_num_threads(1)
+
+
+def _log_and_raise_prediction_error(modality: str, error: Exception):
+    traceback.print_exc()
+    raise HTTPException(
+        status_code=500,
+        detail=f"{modality} verification error ({type(error).__name__}): {error}",
+    )
 
 
 def _predict_image_lazy(image):
@@ -288,6 +297,8 @@ async def predict_audio_endpoint(file: UploadFile = File(...)):
             status_code=400,
             detail=str(error)
         )
+    except Exception as error:
+        _log_and_raise_prediction_error("audio", error)
     finally:
         await file.close()
 
@@ -391,6 +402,8 @@ async def predict(
             status_code=400,
             detail=str(error)
         )
+    except Exception as error:
+        _log_and_raise_prediction_error(modality, error)
     finally:
         if temp_target is not None:
             temp_target.unlink(missing_ok=True)
@@ -446,6 +459,8 @@ async def predict_temporal(file: UploadFile = File(...)):
             status_code=400,
             detail=str(error)
         )
+    except Exception as error:
+        _log_and_raise_prediction_error("video/temporal", error)
     finally:
         target.unlink(missing_ok=True)
         await file.close()
@@ -522,7 +537,12 @@ async def run_eval_batch(modality: str = "image"):
         raise HTTPException(status_code=400, detail="Modality must be image, audio, video, or fusion.")
     _tune_low_mem_threads()
     from .forensics.run_eval_bank import evaluate_single_modality
-    return await run_in_threadpool(evaluate_single_modality, modality)
+    try:
+        return await run_in_threadpool(evaluate_single_modality, modality)
+    except HTTPException:
+        raise
+    except Exception as error:
+        _log_and_raise_prediction_error(f"eval/{modality}", error)
 
 
 # =========================================================================

@@ -14,6 +14,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TORCH_HOME=/app/.cache/torch \
     MPLCONFIGDIR=/tmp/matplotlib \
     VERISIGHT_UPLOAD_DIR=/tmp/verisight_uploads \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    MALLOC_ARENA_MAX=2 \
     PORT=8080
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -35,7 +39,8 @@ ARG PRELOAD_WAV2VEC2=0
 RUN mkdir -p /app/.cache/torch /tmp/matplotlib /tmp/verisight_uploads && \
     python -c "import torchvision.models as m; m.efficientnet_b0(weights=m.EfficientNet_B0_Weights.IMAGENET1K_V1)" && \
     if [ "$PRELOAD_WAV2VEC2" = "1" ]; then python -c "import torchaudio; torchaudio.pipelines.WAV2VEC2_BASE.get_model()"; fi && \
-    chown -R 1000:1000 /app
+    chown -R 1000:1000 /app /tmp/matplotlib /tmp/verisight_uploads && \
+    chmod -R a+rwX /app/.cache/torch /tmp/matplotlib /tmp/verisight_uploads
 
 COPY --chown=1000:1000 backend/ ./backend/
 COPY --chown=1000:1000 configs/ ./configs/
@@ -46,6 +51,7 @@ COPY --chown=1000:1000 demo_samples/ ./demo_samples/
 COPY --chown=1000:1000 --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 USER 1000
+RUN VERISIGHT_LOW_MEM=1 python -c "from PIL import Image; from backend.app.inference.image_detector import predict_image; r = predict_image(Image.new('RGB', (128, 128), (120, 130, 140))); print('DOCKER_SMOKE_IMAGE:', r['verdict'])"
 EXPOSE 8080
 
 CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
