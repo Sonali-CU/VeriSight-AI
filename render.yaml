@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: verisight-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: VERISIGHT_LOW_MEM
+        value: "1"
+      - key: PORT
+        value: "8080"

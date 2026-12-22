@@ -1,4 +1,6 @@
 
+import gc
+import os
 from pathlib import Path
 import threading
 
@@ -256,20 +258,17 @@ def _extract_raw_and_cropped_frames(video_path):
             raise ValueError("Video must contain at least 16 readable frames.")
 
         start_frame = (total_frames - SEQUENCE_LENGTH) // 2
-        cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+        mid_offset = SEQUENCE_LENGTH // 2
 
-        raw_rgb_frames = []
-        for _ in range(SEQUENCE_LENGTH):
-            success, frame = cap.read()
-            if not success:
-                raise ValueError("Unable to extract all 16 video frames.")
-            raw_rgb_frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-
-        # Detect face ROI on center frame so TemporalLSTM focuses on facial region when present
-        mid_rgb = raw_rgb_frames[len(raw_rgb_frames) // 2]
+        # Probe center frame first so we never hold all 16 full-res frames in RAM at once
+        cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame + mid_offset)
+        ok_mid, mid_bgr = cap.read()
+        if not ok_mid:
+            raise ValueError("Unable to extract all 16 video frames.")
+        mid_rgb = cv2.cvtColor(mid_bgr, cv2.COLOR_BGR2RGB)
         mid_pil = Image.fromarray(mid_rgb)
         crop_pil, face_detected = detect_face_crop_if_small(mid_pil)
-        cropped_frames = []
+        crop_box = None
         face_crop_applied = False
 
         if face_detected and crop_pil.size != mid_pil.size:
@@ -288,15 +287,26 @@ def _extract_raw_and_cropped_frames(video_path):
                 x1, y1 = min(w, int(cx + bw / 2.0)), min(h, int(cy + bh / 2.0))
                 if (x1 - x0) >= 32 and (y1 - y0) >= 32:
                     face_crop_applied = True
-                    for rf in raw_rgb_frames:
-                        sub = rf[y0:y1, x0:x1]
-                        cropped_frames.append(cv2.resize(sub, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA))
+                    crop_box = (y0, y1, x0, x1)
 
-        if not cropped_frames:
-            for rf in raw_rgb_frames:
-                cropped_frames.append(cv2.resize(rf, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA))
+        del mid_rgb, mid_pil, crop_pil, mid_bgr
 
-        return np.stack(cropped_frames), raw_rgb_frames, total_frames, face_detected, face_crop_applied
+        cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+        cropped_frames = np.empty((SEQUENCE_LENGTH, IMAGE_SIZE, IMAGE_SIZE, 3), dtype=np.uint8)
+        keyframe_indices = {0, mid_offset, SEQUENCE_LENGTH - 1}
+        raw_rgb_frames = []
+
+        for idx in range(SEQUENCE_LENGTH):
+            success, frame = cap.read()
+            if not success:
+                raise ValueError("Unable to extract all 16 video frames.")
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            if idx in keyframe_indices:
+                raw_rgb_frames.append(rgb)
+            region = rgb[crop_box[0]:crop_box[1], crop_box[2]:crop_box[3]] if crop_box else rgb
+            cropped_frames[idx] = cv2.resize(region, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
+
+        return cropped_frames, raw_rgb_frames, total_frames, face_detected, face_crop_applied
     finally:
         cap.release()
 
@@ -310,6 +320,19 @@ def extract_video_frames(video_path):
 # ============================================================
 # TEMPORAL VIDEO PREDICTION
 # ============================================================
+
+def release_temporal_models():
+    """Frees cached temporal EfficientNet + BiLSTM tensors on 512 MB low-RAM containers."""
+    global _FEATURE_EXTRACTOR, _IMAGE_MEAN_TENSOR, _IMAGE_STD_TENSOR, _TEMPORAL_MODEL, _FEATURE_MEAN, _FEATURE_STD
+    with _MODEL_LOCK:
+        _FEATURE_EXTRACTOR = None
+        _IMAGE_MEAN_TENSOR = None
+        _IMAGE_STD_TENSOR = None
+        _TEMPORAL_MODEL = None
+        _FEATURE_MEAN = None
+        _FEATURE_STD = None
+    gc.collect()
+
 
 def predict_temporal_video(video_path):
     feature_extractor, mean_t, std_t = _get_feature_extractor()
@@ -325,7 +348,10 @@ def predict_temporal_video(video_path):
     x = (x - mean_t) / std_t
 
     with torch.inference_mode():
-        frame_features = feature_extractor(x)
+        frame_features = torch.cat(
+            [feature_extractor(x[i:i + 2]) for i in range(0, SEQUENCE_LENGTH, 2)],
+            dim=0,
+        )
         if frame_features.shape != (16, 1280):
             raise ValueError("Unexpected EfficientNet feature dimensions.")
 
@@ -338,18 +364,20 @@ def predict_temporal_video(video_path):
         logits = temporal_model(temporal_features)
         temporal_df_prob = float(torch.sigmoid(logits).item())
 
-    # Full-scene GenAI diffusion check on 3 representative raw frames
-    sample_idxs = [0, len(raw_rgb_frames) // 2, len(raw_rgb_frames) - 1]
+    del x, frames
+
+    # Full-scene GenAI diffusion check on sampled raw keyframes
     genai_scores = []
     fft_ratios = []
-    for si in sample_idxs:
-        pil_f = Image.fromarray(raw_rgb_frames[si])
+    for pil_raw in raw_rgb_frames:
+        pil_f = Image.fromarray(pil_raw)
         fm = extract_visual_forensic_metrics(pil_f)
         fv = fm.pop("feature_vector")
         fft_ratios.append(fm["spectral_ratio"])
         gp = score_genai_image(pil_f, phys_vec=fv)
         if gp is not None:
             genai_scores.append(gp)
+    del raw_rgb_frames
 
     genai_prob = float(np.mean(genai_scores)) if genai_scores else 0.0
     mean_fft_ratio = float(np.mean(fft_ratios)) if fft_ratios else 0.6
@@ -442,6 +470,9 @@ def predict_temporal_video(video_path):
         face_detected=face_detected,
         frames_count=SEQUENCE_LENGTH,
     )
+
+    if os.getenv("VERISIGHT_LOW_MEM", "0") == "1":
+        release_temporal_models()
 
     return {
         "prediction": prediction,

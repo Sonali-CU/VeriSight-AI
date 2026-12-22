@@ -210,14 +210,14 @@ docker run -p 8080:8080 verisight-ai
 ```
 Open **`http://localhost:8080`**.
 
-### 3. Deploy Free 24/7 Without Any Credit Card (`Leapcell` — Up to `4 GB RAM`)
-Because VeriSight loads full `PyTorch + EfficientNet + BiLSTM + Wav2Vec 2.0` (`>512 MB RAM` peak), `512 MB` free PaaS containers OOM on audio/video inference and Hugging Face Docker Spaces now require HF PRO. **Leapcell** offers a **no-credit-card Hobby Free tier** supporting `Dockerfile` deployments up to `4 GB RAM` & `10 GB` image size:
+### 3. Deploy Free 24/7 Without Any Credit Card (`Render Blueprint` via `render.yaml`)
+[render.yaml](render.yaml) configures a zero-card **Render Free Web Service** using `VERISIGHT_LOW_MEM=1` (lazy endpoint imports, streaming 2-frame video batching, and lightweight `AudioSpoofCNN` mode keeping peak footprint safe under `512 MB`):
 1. Push your repository to GitHub (`git push origin main`).
-2. Sign in with GitHub at **`https://leapcell.io`** → **Create Service** → select **`Sonali-CU/VeriSight-AI`**.
-3. Choose **Dockerfile** deployment (`Serving Port: 8080`, `Memory: 2048 MB` or `4096 MB`, read-only rootfs safe via `/tmp/verisight_uploads` and `/kaithhealth`).
-4. Once built, Leapcell assigns a permanent public HTTPS URL (`https://<service>.leapcell.app`) without requiring your laptop to stay running.
+2. Open **`https://dashboard.render.com`** → sign in with **GitHub** *(no credit card required)*.
+3. Click **New +** → **Blueprint** → select **`Sonali-CU/VeriSight-AI`** → **Apply** (`plan: free`, `port: 8080`, `healthCheckPath: /health`).
+4. Once built, Render exposes your permanent public **`https://<service>.onrender.com`** link *(sleeps after 15 min idle and wakes on traffic without keeping your laptop running)*.
 
-*(Note: Alternatively, Hugging Face PRO accounts can deploy via `python deploy_hf_space.py` with `PORT=7860`.)*
+*(Note: For full un-throttled dual-model Audio `Wav2Vec 2.0 + Log-Mel CNN`, set `VERISIGHT_LOW_MEM=0` on any Docker host with `>= 2 GB RAM`.)*
 
 ---
 

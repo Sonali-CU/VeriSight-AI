@@ -6,6 +6,7 @@ generates spectrogram telemetry, and computes deepfake risk.
 """
 
 from io import BytesIO
+import os
 from pathlib import Path
 import hashlib
 import json
@@ -64,12 +65,15 @@ class VeriSightAudioDetector:
             power=2.0
         )
 
-        # Initialize Wav2Vec 2.0 self-supervised foundation model
-        try:
-            self.wav2vec2_detector = Wav2Vec2AudioDetector(device=self.device, freeze_encoder=True)
-        except Exception as e:
-            print(f"[WARNING] Wav2Vec 2.0 model initialization deferred/failed: {e}")
+        # Initialize Wav2Vec 2.0 self-supervised foundation model (skipped in 512MB low-mem containers)
+        if os.getenv("VERISIGHT_LOW_MEM", "0") == "1":
             self.wav2vec2_detector = None
+        else:
+            try:
+                self.wav2vec2_detector = Wav2Vec2AudioDetector(device=self.device, freeze_encoder=True)
+            except Exception as e:
+                print(f"[WARNING] Wav2Vec 2.0 model initialization deferred/failed: {e}")
+                self.wav2vec2_detector = None
 
     def load_audio(self, audio_source: str | Path | bytes | BytesIO) -> tuple[np.ndarray, int, dict]:
         """Loads audio stream or bytes and returns raw float32 array, sample rate, and metadata."""

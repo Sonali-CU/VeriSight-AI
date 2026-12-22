@@ -4,6 +4,7 @@ Combines visual (CNN), temporal (BiLSTM), and acoustic (Log-Mel CNN) streams
 using calibrated dynamic-weighted late fusion.
 """
 
+import gc
 from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -86,15 +87,21 @@ class MultimodalLateFusionDetector:
         if not video_path.is_file():
             raise FileNotFoundError(f"Video file not found: {video_path}")
 
-        video_bytes = video_path.read_bytes()
-        sha256_hash = hashlib.sha256(video_bytes).hexdigest()
+        hasher = hashlib.sha256()
+        with video_path.open("rb") as f:
+            while chunk := f.read(1024 * 1024):
+                hasher.update(chunk)
+        sha256_hash = hasher.hexdigest()
 
-        # 1. Temporal Video Detection
+        # 1. Temporal Video Detection (frees temporal models automatically if VERISIGHT_LOW_MEM=1)
         temporal_result = predict_temporal_video(video_path)
         temporal_spoof_prob = temporal_result.get("fake_probability", 0.5)
 
         # 2. Frame-based Visual Detection
+        video_bytes = video_path.read_bytes()
         frame_result = predict_video(video_bytes, video_path.name, max_frames=6)
+        del video_bytes
+        gc.collect()
         visual_spoof_prob = frame_result.get("fake_probability", 0.5)
 
         # 3. Audio Extraction & Analysis

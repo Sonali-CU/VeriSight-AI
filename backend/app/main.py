@@ -1,5 +1,6 @@
 from PIL import Image, UnidentifiedImageError
 from io import BytesIO
+import os
 from pathlib import Path
 from uuid import uuid4
 import hashlib
@@ -14,13 +15,47 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import UPLOAD_DIR, MAX_UPLOAD_MB, ALLOWED_EXTENSIONS, PROJECT_ROOT
 from .model_registry import modality_status, read_registry
-from .inference.image_detector import predict_image
-from .inference.video_detector import predict_video
-from .inference.temporal_video_detector import predict_temporal_video
-from .inference.audio_detector import predict_audio
-from .inference.late_fusion import predict_fusion
 from .forensics.explainability import get_system_overview_payload
-from .forensics.run_eval_bank import evaluate_single_modality, EVAL_DIR, MANIFEST_PATH, OUT_RESULTS
+
+EVAL_DIR = PROJECT_ROOT / "data" / "eval_bank"
+MANIFEST_PATH = EVAL_DIR / "eval_bank_manifest.json"
+OUT_RESULTS = PROJECT_ROOT / "models" / "eval_bank_results.json"
+
+
+def _tune_low_mem_threads():
+    if os.getenv("VERISIGHT_LOW_MEM", "0") == "1":
+        import torch
+        torch.set_num_threads(1)
+
+
+def _predict_image_lazy(image):
+    _tune_low_mem_threads()
+    from .inference.image_detector import predict_image
+    return predict_image(image)
+
+
+def _predict_audio_lazy(audio_bytes: bytes, filename: str):
+    _tune_low_mem_threads()
+    from .inference.audio_detector import predict_audio
+    return predict_audio(audio_bytes, filename)
+
+
+def _predict_video_lazy(video_bytes: bytes, filename: str, max_frames: int = 8):
+    _tune_low_mem_threads()
+    from .inference.video_detector import predict_video
+    return predict_video(video_bytes, filename, max_frames=max_frames)
+
+
+def _predict_temporal_video_lazy(video_path):
+    _tune_low_mem_threads()
+    from .inference.temporal_video_detector import predict_temporal_video
+    return predict_temporal_video(video_path)
+
+
+def _predict_fusion_lazy(video_path):
+    _tune_low_mem_threads()
+    from .inference.late_fusion import predict_fusion
+    return predict_fusion(video_path)
 
 
 app = FastAPI(
@@ -234,7 +269,7 @@ async def predict_audio_endpoint(file: UploadFile = File(...)):
             )
 
         result = await run_in_threadpool(
-            predict_audio,
+            _predict_audio_lazy,
             contents,
             Path(file.filename or "upload.wav").name,
         )
@@ -317,11 +352,11 @@ async def predict(
                     status_code=400,
                     detail="Uploaded file is not a valid image."
                 )
-            result = await run_in_threadpool(predict_image, image)
+            result = await run_in_threadpool(_predict_image_lazy, image)
 
         elif modality == "video":
             result = await run_in_threadpool(
-                predict_video,
+                _predict_video_lazy,
                 contents,
                 Path(file.filename or "upload.mp4").name,
                 8,
@@ -329,7 +364,7 @@ async def predict(
 
         elif modality == "audio":
             result = await run_in_threadpool(
-                predict_audio,
+                _predict_audio_lazy,
                 contents,
                 Path(file.filename or "upload.wav").name,
             )
@@ -337,7 +372,7 @@ async def predict(
         else:  # fusion
             temp_target = UPLOAD_DIR / f"{uuid4().hex}{suffix}"
             temp_target.write_bytes(contents)
-            result = await run_in_threadpool(predict_fusion, temp_target)
+            result = await run_in_threadpool(_predict_fusion_lazy, temp_target)
 
         if isinstance(result, dict):
             result.setdefault("sha256", hashlib.sha256(contents).hexdigest())
@@ -392,7 +427,7 @@ async def predict_temporal(file: UploadFile = File(...)):
             )
 
         target.write_bytes(contents)
-        result = await run_in_threadpool(predict_temporal_video, target)
+        result = await run_in_threadpool(_predict_temporal_video_lazy, target)
         if isinstance(result, dict):
             result.setdefault("sha256", hashlib.sha256(contents).hexdigest())
 
@@ -485,6 +520,8 @@ async def run_eval_batch(modality: str = "image"):
     """Executes live 10-Real / 10-Fake batch evaluation for a single modality in worker pool."""
     if modality not in {"image", "audio", "video", "fusion"}:
         raise HTTPException(status_code=400, detail="Modality must be image, audio, video, or fusion.")
+    _tune_low_mem_threads()
+    from .forensics.run_eval_bank import evaluate_single_modality
     return await run_in_threadpool(evaluate_single_modality, modality)
 
 
