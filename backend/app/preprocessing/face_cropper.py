@@ -34,13 +34,18 @@ class FaceCropper:
         self.margin = margin
         self.min_face_size = min_face_size
 
-        # Initialize Haar Cascade classifier
-        cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-        self.face_cascade = cv2.CascadeClassifier(cascade_path)
-        if self.face_cascade.empty():
-            # Secondary fallback cascade
-            alt_path = cv2.data.haarcascades + "haarcascade_frontalface_alt2.xml"
-            self.face_cascade = cv2.CascadeClassifier(alt_path)
+        # Initialize Haar Cascade classifier safely across OpenCV packaging variants
+        cascade_cls = getattr(cv2, "CascadeClassifier", None)
+        data_mod = getattr(cv2, "data", None)
+        haarcascades = getattr(data_mod, "haarcascades", None) if data_mod is not None else None
+        if cascade_cls is not None and haarcascades:
+            cascade_path = haarcascades + "haarcascade_frontalface_default.xml"
+            self.face_cascade = cascade_cls(cascade_path)
+            if self.face_cascade.empty():
+                alt_path = haarcascades + "haarcascade_frontalface_alt2.xml"
+                self.face_cascade = cascade_cls(alt_path)
+        else:
+            self.face_cascade = None
 
     def detect_face_bbox(self, frame_bgr: np.ndarray) -> Optional[Tuple[int, int, int, int]]:
         """

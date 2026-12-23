@@ -57,10 +57,14 @@ _FACE_CASCADE = None
 def _get_face_cascade():
     global _FACE_CASCADE
     if _FACE_CASCADE is None:
-        cascade = cv2.CascadeClassifier(
-            cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-        )
-        _FACE_CASCADE = cascade if (cascade is not None and not cascade.empty()) else False
+        cascade_cls = getattr(cv2, "CascadeClassifier", None)
+        data_mod = getattr(cv2, "data", None)
+        haarcascades = getattr(data_mod, "haarcascades", None) if data_mod is not None else None
+        if cascade_cls is not None and haarcascades:
+            cascade = cascade_cls(haarcascades + "haarcascade_frontalface_default.xml")
+            _FACE_CASCADE = cascade if (cascade is not None and not cascade.empty()) else False
+        else:
+            _FACE_CASCADE = False
     return _FACE_CASCADE if _FACE_CASCADE is not False else None
 
 

@@ -51,7 +51,7 @@ COPY --chown=1000:1000 demo_samples/ ./demo_samples/
 COPY --chown=1000:1000 --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 USER 1000
-RUN VERISIGHT_LOW_MEM=1 python -c "from PIL import Image; from backend.app.inference.image_detector import predict_image; r = predict_image(Image.new('RGB', (128, 128), (120, 130, 140))); print('DOCKER_SMOKE_IMAGE:', r['verdict'])"
+RUN VERISIGHT_LOW_MEM=1 python -c "import cv2; assert hasattr(cv2, 'CascadeClassifier'); from PIL import Image; from pathlib import Path; from backend.app.inference.image_detector import predict_image; from backend.app.inference.audio_detector import predict_audio; ri = predict_image(Image.open('demo_samples/01_Authentic_Human_Face.jpeg')); ra = predict_audio(Path('demo_samples/02_Authentic_Human_Voice.flac').read_bytes(), '02.flac'); print('DOCKER_SMOKE:', ri['verdict'], ra['verdict'])"
 EXPOSE 8080
 
 CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
