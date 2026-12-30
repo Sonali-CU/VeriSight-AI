@@ -221,12 +221,6 @@ Open **`http://localhost:8080`**.
 
 ---
 
-## Project Deliverables
-- **40-Page Capstone Report (`.docx`):** [docs/VeriSight_AI_Project_Report_40Pages.docx](docs/VeriSight_AI_Project_Report_40Pages.docx)
-- **Presentation Slides (`.pptx`):** [docs/VeriSight_AI_Presentation.pptx](docs/VeriSight_AI_Presentation.pptx)
-- **10-Minute Speaker & Demo Script (`.md`):** [docs/VeriSight_AI_Presentation_Script.md](docs/VeriSight_AI_Presentation_Script.md)
-
----
 
 ## Ethical AI Governance
 VeriSight AI is engineered strictly as a **human-in-the-loop forensic decision-support system**. Classifications (`AUTHENTIC_REAL`, `FACIAL_DEEPFAKE`, `AI_GENERATED`, `INCONCLUSIVE`) carry calibrated probability bounds (`[0.44, 0.56]` deferral safety buffer), complete dual-sided evidence, and `SHA-256` custody digests without transmitting user media to third-party servers.
