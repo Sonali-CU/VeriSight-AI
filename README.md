@@ -193,34 +193,6 @@ VeriSight_AI_v2/
 
 ---
 
-## Local Run & Free Cloud Deployment Guide
-
-### 1. Local Launch (Windows PowerShell)
-```powershell
-git clone https://github.com/Sonali-CU/VeriSight-AI.git
-cd VeriSight-AI
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-```
-Open **`http://127.0.0.1:8000`** in your browser (`http://127.0.0.1:8000/docs` for Swagger API).
-
-### 2. Local Docker Container
-```bash
-docker build -t verisight-ai .
-docker run -p 8080:8080 verisight-ai
-```
-Open **`http://localhost:8080`**.
-
-### 3. Deploy Free 24/7 Without Any Credit Card (`Render Blueprint` via `render.yaml`)
-[render.yaml](render.yaml) configures a zero-card **Render Free Web Service** using `VERISIGHT_LOW_MEM=1` (lazy endpoint imports, streaming 2-frame video batching, and lightweight `AudioSpoofCNN` mode keeping peak footprint safe under `512 MB`):
-1. Push your repository to GitHub (`git push origin main`).
-2. Open **`https://dashboard.render.com`** → sign in with **GitHub** *(no credit card required)*.
-3. Click **New +** → **Blueprint** → select **`Sonali-CU/VeriSight-AI`** → **Apply** (`plan: free`, `port: 8080`, `healthCheckPath: /health`).
-4. Once built, Render exposes your permanent public **`https://<service>.onrender.com`** link *(sleeps after 15 min idle and wakes on traffic without keeping your laptop running)*.
-
-*(Note: For full un-throttled dual-model Audio `Wav2Vec 2.0 + Log-Mel CNN`, set `VERISIGHT_LOW_MEM=0` on any Docker host with `>= 2 GB RAM`.)*
-
----
-
 
 ## Ethical AI Governance
 VeriSight AI is engineered strictly as a **human-in-the-loop forensic decision-support system**. Classifications (`AUTHENTIC_REAL`, `FACIAL_DEEPFAKE`, `AI_GENERATED`, `INCONCLUSIVE`) carry calibrated probability bounds (`[0.44, 0.56]` deferral safety buffer), complete dual-sided evidence, and `SHA-256` custody digests without transmitting user media to third-party servers.
